@@ -6,6 +6,7 @@ import FighterShot, { SHOT_PATTERNS, ShotMetrics } from './fighter-shot'
 import Item from './item'
 import GameLoop from './loop'
 import Scheduler from './scheduler'
+import { saveSoundEnabled } from './settings'
 import Sound from './sound'
 import Stage, { type Measure } from './stage'
 import TargetSnapshot from './target-snapshot'
@@ -43,6 +44,11 @@ export type GameOptions = {
   measure?: Measure
   sound?: Sound
   random?: () => number
+  /**
+   * The saved sound setting. Sound stays off until it arrives, and it is
+   * ignored if the player has pressed the sound button first.
+   */
+  soundEnabled?: Promise<boolean>
 }
 
 /**
@@ -144,6 +150,16 @@ class Game {
    * @constructor
    * @param options Options
    */
+  /**
+   * Whether the player has pressed the sound button in this tab
+   */
+  #soundChosen = false
+
+  /**
+   * Whether the game has been cleaned up
+   */
+  #disposed = false
+
   constructor (options: GameOptions = {}) {
     this.#stage = new Stage(options.root, options.measure)
     this.#sound = options.sound ?? new Sound()
@@ -158,6 +174,28 @@ class Game {
     this.page.addEventListener(this.#bar.startButton, 'click', () => this.start())
     this.page.addEventListener(this.#bar.resetButton, 'click', () => this.reset())
     this.page.addEventListener(this.#bar.endButton, 'click', () => this.end())
+    this.page.addEventListener(this.#bar.soundButton, 'click', () => this.toggleSound())
+    this.#bar.renderSound(this.#sound.enabled)
+    options.soundEnabled?.then((enabled) => {
+      // The player's own choice, or the end of the game, wins over a late setting
+      if (this.#soundChosen || this.#disposed) {
+        return
+      }
+      this.#sound.setEnabled(enabled)
+      this.#bar.renderSound(enabled)
+    }).catch(() => {})
+  }
+
+  /**
+   * Turn sound effects on or off, show it on the bar and remember it.
+   * The game itself is not affected.
+   */
+  toggleSound (): void {
+    this.#soundChosen = true
+    const enabled = !this.#sound.enabled
+    this.#sound.setEnabled(enabled)
+    this.#bar.renderSound(enabled)
+    saveSoundEnabled(enabled)
   }
 
   /**
@@ -272,6 +310,7 @@ class Game {
    * Stop everything and remove everything the game added to the page
    */
   dispose (): void {
+    this.#disposed = true
     this.#stopSession()
     this.page.clear()
     this.#sound.dispose()

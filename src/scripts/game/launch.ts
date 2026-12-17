@@ -1,4 +1,5 @@
 import Game, { type GameOptions } from './game'
+import { loadSoundEnabled } from './settings'
 
 declare global {
   // Set while a game is running in this tab (in the extension's isolated world)
@@ -36,6 +37,7 @@ export function launch (options: Omit<GameOptions, 'onStart' | 'onEnd'> = {}): G
   let url = location.href
   let wheelTimer: ReturnType<typeof setTimeout> | undefined
   const game = new Game({
+    soundEnabled: loadSoundEnabled(),
     ...options,
     onStart: () => {
       url = location.href

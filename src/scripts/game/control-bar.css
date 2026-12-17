@@ -67,6 +67,12 @@ button {
   cursor: pointer;
 }
 
+button[data-name="sound"] {
+  flex: 0 0 28px;
+  padding: 3px 0;
+  font-size: 13px;
+}
+
 button:hover:not(:disabled) {
   background: #008cd6;
   color: #fff;

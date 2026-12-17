@@ -26,6 +26,11 @@ class Sound {
   #audios = new Map<SoundName, HTMLAudioElement>()
 
   /**
+   * Whether sound effects are played
+   */
+  #enabled = false
+
+  /**
    * Create the audio once
    * @param url Turns a file path into a URL the page can load
    * @param createAudio Creates an audio object
@@ -40,12 +45,30 @@ class Sound {
   }
 
   /**
+   * Whether sound effects are played. Off until the player turns them on.
+   */
+  get enabled (): boolean {
+    return this.#enabled
+  }
+
+  /**
+   * Turn sound effects on or off. Turning them off stops any sound playing.
+   * @param enabled True to play sound effects
+   */
+  setEnabled (enabled: boolean): void {
+    this.#enabled = enabled
+    if (!enabled) {
+      this.#audios.forEach((audio) => audio.pause())
+    }
+  }
+
+  /**
    * Play a sound from the start, even if it is already playing
    * @param name Sound name
    */
   play (name: SoundName): void {
     const audio = this.#audios.get(name)
-    if (!audio) {
+    if (!audio || !this.#enabled) {
       return
     }
     audio.pause()

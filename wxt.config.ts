@@ -11,8 +11,9 @@ export default defineConfig({
       default_icon: 'icon/128.png'
     },
     // The game is loaded only into the tab where the popup's Start button
-    // is pressed, so no host permissions are needed
-    permissions: ['activeTab', 'scripting'],
+    // is pressed, so no host permissions are needed. storage keeps the
+    // sound on/off setting.
+    permissions: ['activeTab', 'scripting', 'storage'],
     commands: {
       _execute_action: {
         suggested_key: {

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { launch } from './launch'
+import { saveSoundEnabled } from './settings'
 import Sound, { type SoundName } from './sound'
 
 class SilentSound extends Sound {
@@ -44,5 +46,19 @@ describe('launch', () => {
     const again = launch({ sound: new SilentSound() })
     expect(again).toBeDefined()
     again!.dispose()
+  })
+
+  test.each([
+    ['saved on', true, true, '🔊'],
+    ['saved off', false, false, '🔇'],
+    ['never saved', undefined, false, '🔇']
+  ] as const)('starts with the sound setting %s', async (_label, saved, enabled, icon) => {
+    fakeBrowser.reset()
+    if (saved !== undefined) await saveSoundEnabled(saved)
+    const sound = new SilentSound()
+    const game = launch({ sound })!
+    await vi.waitFor(() => expect(game.bar.soundButton.textContent).toBe(icon))
+    expect(sound.enabled).toBe(enabled)
+    game.dispose()
   })
 })

@@ -39,6 +39,11 @@ class ControlBar {
   readonly endButton: HTMLButtonElement
 
   /**
+   * Turns sound effects on and off. It can be pressed in every phase.
+   */
+  readonly soundButton: HTMLButtonElement
+
+  /**
    * Life gauge
    */
   #life: HTMLElement
@@ -72,9 +77,13 @@ class ControlBar {
     this.startButton = ControlBar.#button('開始', 'start')
     this.resetButton = ControlBar.#button('リセット', 'reset')
     this.endButton = ControlBar.#button('終了', 'end')
-    buttons.append(this.startButton, this.resetButton, this.endButton)
+    this.soundButton = ControlBar.#button('', 'sound')
+    this.soundButton.setAttribute('aria-label', 'サウンド')
+    this.soundButton.title = 'サウンド ON/OFF'
+    buttons.append(this.startButton, this.resetButton, this.endButton, this.soundButton)
     bar.append(this.#life, score, this.#bombs, buttons)
     this.root.appendChild(bar)
+    this.renderSound(false)
   }
 
   /**
@@ -103,6 +112,15 @@ class ControlBar {
     this.#bombs.textContent = '💥'.repeat(Math.max(state.bombs, 0))
     this.startButton.disabled = state.phase !== 'idle'
     this.resetButton.disabled = state.phase === 'idle'
+  }
+
+  /**
+   * Show whether sound effects are on
+   * @param enabled True if sound effects play
+   */
+  renderSound (enabled: boolean): void {
+    this.soundButton.textContent = enabled ? '🔊' : '🔇'
+    this.soundButton.setAttribute('aria-pressed', String(enabled))
   }
 
   /**

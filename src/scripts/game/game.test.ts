@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { fakeBrowser } from 'wxt/testing/fake-browser'
 import Game from './game'
+import { loadSoundEnabled } from './settings'
 import Sound, { type SoundName } from './sound'
 import type { CharBox, Measure } from './stage'
 
@@ -17,13 +19,16 @@ const visible: CharBox = { top: 10, bottom: 30, width: 10, height: 20 }
 const measure: Measure = { char: () => visible, viewportHeight: () => 800 }
 
 /**
- * Sound that records what was played instead of playing it
+ * Sound that records what would be heard instead of playing it: nothing
+ * while sound is off
  */
 class RecordingSound extends Sound {
   played: SoundName[] = []
 
   override play (name: SoundName): void {
-    this.played.push(name)
+    if (this.enabled) {
+      this.played.push(name)
+    }
   }
 }
 
@@ -63,6 +68,9 @@ const key = (type: 'keydown' | 'keyup', code: string) => document.dispatchEvent(
 beforeEach(() => {
   vi.useFakeTimers()
   sound = new RecordingSound()
+  // Most tests check which sounds play, so they start with sound on
+  sound.setEnabled(true)
+  fakeBrowser.reset()
   randomCalls = 0
   layout = {
     char: [100, 100, 10],
@@ -585,5 +593,110 @@ describe('reading the layout', () => {
     // The fighter and its shots are measured once per game
     expect(reads.fighter).toBe(1)
     expect(reads['shot-fighter']).toBe(1)
+  })
+})
+
+describe('turning sound on and off', () => {
+  /**
+   * Let resolved promises run
+   */
+  const flush = async () => {
+    for (let i = 0; i < 5; i++) await Promise.resolve()
+  }
+
+  const soundButton = () => game!.bar.soundButton
+
+  beforeEach(() => {
+    sound = new RecordingSound()
+  })
+
+  test('by default, no sound plays: not the start, nor shots', () => {
+    const game = createGame()
+    expect(soundButton().textContent).toBe('🔇')
+    game.start()
+    key('keydown', 'KeyZ')
+    vi.advanceTimersByTime(250)
+    key('keyup', 'KeyZ')
+    advance(1000)
+    expect(sound.played).toEqual([])
+  })
+
+  test('the sound button turns sound on, and sounds play after that', () => {
+    const game = createGame()
+    soundButton().click()
+    expect(soundButton().textContent).toBe('🔊')
+    expect(soundButton().getAttribute('aria-pressed')).toBe('true')
+    game.start()
+    expect(sound.played).toEqual(['start'])
+  })
+
+  test('turning sound off while playing stops the sound, and nothing plays after that', () => {
+    const game = createGame()
+    soundButton().click()
+    game.start()
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
+    soundButton().click()
+    expect(soundButton().textContent).toBe('🔇')
+    expect(pause).toHaveBeenCalled()
+    key('keydown', 'KeyZ')
+    vi.advanceTimersByTime(250)
+    key('keyup', 'KeyZ')
+    expect(sound.played).toEqual(['start'])
+  })
+
+  test.each(['idle', 'playing', 'gameover'] as const)('pressing the button while %s does not change the game', (phase) => {
+    const game = createGame(300)
+    if (phase !== 'idle') game.start()
+    if (phase === 'gameover') {
+      layout['shot-enemy'] = layout.fighter!
+      advance(5000)
+    }
+    expect(game.state.phase).toBe(phase)
+    const before = game.state
+    soundButton().click()
+    soundButton().click()
+    expect(game.state).toEqual(before)
+  })
+
+  test('the saved setting is used when it arrives', async () => {
+    createGame()
+    game!.dispose()
+    game = new Game({ measure, sound, soundEnabled: Promise.resolve(true) })
+    expect(soundButton().textContent).toBe('🔇')
+    await flush()
+    expect(sound.enabled).toBe(true)
+    expect(soundButton().textContent).toBe('🔊')
+  })
+
+  test('pressing the button before the saved setting arrives wins over it', async () => {
+    const { promise, resolve } = Promise.withResolvers<boolean>()
+    document.body.innerHTML = '<p>ab</p>'
+    game = new Game({ measure, sound, soundEnabled: promise })
+    soundButton().click()
+    soundButton().click()
+    resolve(true)
+    await flush()
+    expect(sound.enabled).toBe(false)
+    expect(soundButton().textContent).toBe('🔇')
+  })
+
+  test('a setting that arrives after End is ignored', async () => {
+    const { promise, resolve } = Promise.withResolvers<boolean>()
+    document.body.innerHTML = '<p>ab</p>'
+    game = new Game({ measure, sound, soundEnabled: promise })
+    game.end()
+    resolve(true)
+    await flush()
+    expect(sound.enabled).toBe(false)
+  })
+
+  test('the choice is saved for the next game', async () => {
+    createGame()
+    soundButton().click()
+    await flush()
+    expect(await loadSoundEnabled()).toBe(true)
+    soundButton().click()
+    await flush()
+    expect(await loadSoundEnabled()).toBe(false)
   })
 })

@@ -19,7 +19,7 @@ describe('ControlBar', () => {
     expect(hosts).toHaveLength(1)
     expect(hosts[0]!.shadowRoot).toBeNull()
     expect(hosts[0]!.childNodes).toHaveLength(0)
-    expect(bar.root.querySelectorAll('button')).toHaveLength(3)
+    expect(bar.root.querySelectorAll('button')).toHaveLength(4)
   })
 
   test('has Start, Reset and End buttons', () => {
@@ -66,6 +66,28 @@ describe('ControlBar', () => {
     expect(bar.startButton.disabled).toBe(startDisabled)
     expect(bar.resetButton.disabled).toBe(resetDisabled)
     expect(bar.endButton.disabled).toBe(false)
+    expect(bar.soundButton.disabled).toBe(false)
+  })
+
+  test('the sound button shows 🔇 at first, and follows the setting', () => {
+    const bar = new ControlBar()
+    expect(bar.soundButton.dataset.name).toBe('sound')
+    expect(bar.soundButton.getAttribute('aria-label')).toBe('サウンド')
+    expect(bar.soundButton.textContent).toBe('🔇')
+    expect(bar.soundButton.getAttribute('aria-pressed')).toBe('false')
+    bar.renderSound(true)
+    expect(bar.soundButton.textContent).toBe('🔊')
+    expect(bar.soundButton.getAttribute('aria-pressed')).toBe('true')
+    bar.renderSound(false)
+    expect(bar.soundButton.textContent).toBe('🔇')
+    expect(bar.soundButton.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  test('rendering the game does not change the sound button', () => {
+    const bar = new ControlBar()
+    bar.renderSound(true)
+    bar.render(playing)
+    expect(bar.soundButton.textContent).toBe('🔊')
   })
 
   test('buttons can be listened to', () => {
