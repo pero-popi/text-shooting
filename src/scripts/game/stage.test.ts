@@ -139,3 +139,70 @@ describe('restoring text', () => {
     expect(document.querySelectorAll('char, wrap')).toHaveLength(0)
   })
 })
+
+describe('keeping the text exactly as it was', () => {
+  const p = () => document.querySelector('pre, p')!
+
+  test('newlines and tabs in <pre> stay as they are during play and after reset', () => {
+    document.body.innerHTML = '<pre>if (a) {\n\treturn  b\n}</pre>'
+    const stage = new Stage()
+    stage.create()
+    expect(chars()).toEqual(['i', 'f', '(', 'a', ')', '{', 'r', 'e', 't', 'u', 'r', 'n', 'b', '}'])
+    expect(p().textContent).toBe('if (a) {\n\treturn  b\n}')
+    stage.remove()
+    expect(document.body.innerHTML).toBe('<pre>if (a) {\n\treturn  b\n}</pre>')
+  })
+
+  test('non-breaking spaces stay as they are during play and after reset', () => {
+    document.body.innerHTML = '<p>x&nbsp;&nbsp;y</p>'
+    const stage = new Stage()
+    stage.create()
+    expect(chars()).toEqual(['x', 'y'])
+    expect(p().textContent).toBe('x\u00a0\u00a0y')
+    stage.remove()
+    expect(document.body.innerHTML).toBe('<p>x&nbsp;&nbsp;y</p>')
+  })
+
+  test('< and & become enemies without losing any characters', () => {
+    document.body.innerHTML = '<p>a&lt;b &amp; c&lt;/p&gt;d</p>'
+    const stage = new Stage()
+    stage.create()
+    expect(chars()).toEqual(['a', '<', 'b', '&', 'c', '<', '/', 'p', '>', 'd'])
+    expect(document.querySelectorAll('char char')).toHaveLength(0)
+    expect(p().textContent).toBe('a<b & c</p>d')
+    stage.remove()
+    expect(document.body.innerHTML).toBe('<p>a&lt;b &amp; c&lt;/p&gt;d</p>')
+  })
+
+  test('each emoji and combined character is a single enemy', () => {
+    document.body.innerHTML = '<p>😀👨‍👩‍👧🇯🇵👍🏽か\u3099z</p>'
+    const stage = new Stage()
+    stage.create()
+    expect(chars()).toEqual(['😀', '👨‍👩‍👧', '🇯🇵', '👍🏽', 'か\u3099', 'z'])
+    stage.remove()
+    expect(p().textContent).toBe('😀👨‍👩‍👧🇯🇵👍🏽か\u3099z')
+  })
+
+  test('reset puts back the very same text nodes', () => {
+    document.body.innerHTML = '<p>ab <b>cd</b></p>'
+    const before = [p().firstChild, p().querySelector('b')!.firstChild]
+    const stage = new Stage()
+    stage.create()
+    document.querySelector('char')!.classList.add('is-hide')
+    stage.remove()
+    expect([p().firstChild, p().querySelector('b')!.firstChild]).toEqual(before)
+    expect(before.every((node, i) => node === [p().firstChild, p().querySelector('b')!.firstChild][i])).toBe(true)
+    expect(p().childNodes).toHaveLength(2)
+  })
+
+  test('a <wrap> the stage did not make is also turned back into text', () => {
+    document.body.innerHTML = '<p>ab</p>'
+    const stage = new Stage()
+    stage.create()
+    // The page copies the split text, for example by re-rendering it
+    p().innerHTML += '<span></span>' + p().innerHTML
+    stage.remove()
+    expect(document.querySelectorAll('wrap, char')).toHaveLength(0)
+    expect(p().innerHTML).toBe('ab<span></span>ab')
+  })
+})

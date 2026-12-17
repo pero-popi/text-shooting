@@ -50,6 +50,12 @@ const EXCLUDED_ELEMENTS = [
 const GAME_ELEMENTS = ['point', 'bomber', 'wrap', 'char', 'item', 'start', 'reset', 'start-text']
 
 /**
+ * Splits text into the characters a reader sees (grapheme clusters), so
+ * that emoji and combined characters stay whole
+ */
+const SEGMENTER = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+/**
  * Turns the page's text into one <char> enemy per character, and back.
  * @public
  */
@@ -63,6 +69,11 @@ class Stage {
    * How characters are measured
    */
   #measure: Measure
+
+  /**
+   * The text node each <wrap> was made from
+   */
+  #originals = new WeakMap<Element, Text>()
 
   /**
    * @constructor
@@ -82,20 +93,13 @@ class Stage {
   }
 
   /**
-   * Put the page's text back
+   * Put the page's text back exactly as it was. Each <wrap> is replaced by
+   * the text node it was made from; a <wrap> the stage did not make (for
+   * example one the page copied) becomes a text node with the same text.
    */
   remove (): void {
     this.#root.querySelectorAll('wrap').forEach((wrap) => {
-      wrap.innerHTML = wrap.innerHTML.replace(/<char(?: .+?)?>/g, '').replace(/<\/char>/g, '')
-    })
-    this.#root.querySelectorAll('wrap').forEach((wrap) => {
-      const parent = wrap.parentNode
-      if (parent) {
-        while (wrap.firstChild) {
-          parent.insertBefore(wrap.firstChild, wrap)
-        }
-      }
-      wrap.remove()
+      wrap.replaceWith(this.#originals.get(wrap) ?? document.createTextNode(wrap.textContent))
     })
   }
 
@@ -153,22 +157,39 @@ class Stage {
       const text = node.nodeValue ?? ''
       const parent = node.parentNode
       if (parent && !/^\s*$/.test(text)) {
-        const newNode = document.createElement('wrap')
-        newNode.innerHTML = this.#splitText(text)
-        parent.replaceChild(newNode, node)
+        const wrap = this.#splitText(text)
+        this.#originals.set(wrap, node as Text)
+        parent.replaceChild(wrap, node)
       }
     }
   }
 
   /**
-   * Wrap each non-space character in a char tag. Every whitespace
-   * character becomes a single space.
-   * @param str string
-   * @returns A string enclosed in char tags
+   * Build a <wrap> that holds one <char> for each character a reader sees,
+   * and keeps whitespace as it is
+   * @param text Text
+   * @returns <wrap> element
    */
-  #splitText (str: string): string {
-    const chars = str.split('').map((char) => /^\s*$/.test(char) ? '&nbsp;' : `<char>${char}</char>`).join('')
-    return chars.split('&nbsp;').join(' ')
+  #splitText (text: string): HTMLElement {
+    const wrap = document.createElement('wrap')
+    let spaces = ''
+    for (const { segment } of SEGMENTER.segment(text)) {
+      if (/^\s+$/.test(segment)) {
+        spaces += segment
+        continue
+      }
+      if (spaces) {
+        wrap.appendChild(document.createTextNode(spaces))
+        spaces = ''
+      }
+      const char = document.createElement('char')
+      char.textContent = segment
+      wrap.appendChild(char)
+    }
+    if (spaces) {
+      wrap.appendChild(document.createTextNode(spaces))
+    }
+    return wrap
   }
 }
 
