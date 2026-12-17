@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import Game from './game'
-import { loadSoundEnabled } from './settings'
+import type { FighterId } from './fighter-skins'
+import { loadFighter, loadSoundEnabled } from './settings'
 import Sound, { type SoundName } from './sound'
 import type { CharBox, Measure } from './stage'
 
@@ -698,5 +699,117 @@ describe('turning sound on and off', () => {
     soundButton().click()
     await flush()
     expect(await loadSoundEnabled()).toBe(false)
+  })
+})
+
+describe('choosing the fighter', () => {
+  const flush = async () => {
+    for (let i = 0; i < 5; i++) await Promise.resolve()
+  }
+
+  const bar = () => game!.bar
+  const pick = (id: string) => bar().pickerButtons.find((button) => button.dataset.fighter === id)!.click()
+  const fighterNode = () => document.querySelector<HTMLElement>('fighter')!
+
+  /**
+   * A game whose saved fighter arrives from the given promise
+   */
+  function gameWith (fighter: Promise<FighterId | undefined>, chars = 20): Game {
+    document.body.innerHTML = `<p>${'あ'.repeat(chars)}</p>`
+    game = new Game({ measure, sound, random: () => 0.5, fighter })
+    return game
+  }
+
+  test('a player who has never chosen sees the list when the game is launched', async () => {
+    gameWith(Promise.resolve(undefined))
+    expect(bar().pickerOpen).toBe(false)
+    await flush()
+    expect(bar().pickerOpen).toBe(true)
+  })
+
+  test('starting without choosing closes the list and plays with the airplane, saving nothing', async () => {
+    const game = gameWith(Promise.resolve(undefined))
+    await flush()
+    game.start()
+    expect(bar().pickerOpen).toBe(false)
+    expect(fighterNode().dataset.emoji).toBe('✈️')
+    expect(await loadFighter()).toBeUndefined()
+  })
+
+  test('choosing from the list closes it, is used when starting and is saved', async () => {
+    const game = gameWith(Promise.resolve(undefined))
+    await flush()
+    pick('rocket')
+    expect(bar().pickerOpen).toBe(false)
+    expect(bar().fighterButton.textContent).toBe('🚀')
+    game.start()
+    expect(fighterNode().dataset.emoji).toBe('🚀')
+    await flush()
+    expect(await loadFighter()).toBe('rocket')
+  })
+
+  test('a saved fighter is used, and the list stays closed', async () => {
+    const game = gameWith(Promise.resolve('dragon'))
+    await flush()
+    expect(bar().pickerOpen).toBe(false)
+    expect(bar().fighterButton.textContent).toBe('🐉')
+    expect(game.fighterId).toBe('dragon')
+    game.start()
+    expect(fighterNode().dataset.emoji).toBe('🐉')
+  })
+
+  test('the fighter button opens and closes the list without changing the fighter', () => {
+    const game = gameWith(Promise.resolve('fish'))
+    bar().fighterButton.click()
+    expect(bar().pickerOpen).toBe(true)
+    bar().fighterButton.click()
+    expect(bar().pickerOpen).toBe(false)
+    expect(game.fighterId).toBe('airplane')
+  })
+
+  test('choosing while playing changes the fighter at once and does not change the game', () => {
+    const game = gameWith(Promise.resolve('airplane'), 300)
+    game.start()
+    key('keydown', 'KeyZ')
+    advance(500)
+    key('keyup', 'KeyZ')
+    const before = game.state
+    bar().fighterButton.click()
+    pick('ufo')
+    expect(fighterNode().dataset.emoji).toBe('🛸')
+    expect(game.state).toEqual(before)
+  })
+
+  test.each(['idle', 'gameover'] as const)('choosing while %s does not change the game', (phase) => {
+    const game = gameWith(Promise.resolve('airplane'), 300)
+    if (phase === 'gameover') {
+      game.start()
+      layout['shot-enemy'] = layout.fighter!
+      advance(5000)
+    }
+    expect(game.state.phase).toBe(phase)
+    const before = game.state
+    pick('eagle')
+    expect(game.state).toEqual(before)
+    expect(game.fighterId).toBe('eagle')
+  })
+
+  test('choosing before the saved fighter arrives wins over it', async () => {
+    const { promise, resolve } = Promise.withResolvers<FighterId | undefined>()
+    const game = gameWith(promise)
+    pick('helicopter')
+    resolve('dragon')
+    await flush()
+    expect(game.fighterId).toBe('helicopter')
+    expect(bar().fighterButton.textContent).toBe('🚁')
+  })
+
+  test('a saved fighter that arrives after End is ignored', async () => {
+    const { promise, resolve } = Promise.withResolvers<FighterId | undefined>()
+    const game = gameWith(promise)
+    game.end()
+    resolve(undefined)
+    await flush()
+    expect(bar().pickerOpen).toBe(false)
   })
 })

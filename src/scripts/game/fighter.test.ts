@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import Fighter from './fighter'
+import { fighterSkin } from './fighter-skins'
 import Sound, { type SoundName } from './sound'
 
 class SilentSound extends Sound {
@@ -7,8 +8,8 @@ class SilentSound extends Sound {
 }
 
 /**
- * Make the fighter behave like in Chrome: 30 x 30, rotated, so its bounding
- * box is 42.4px wide and 6.2px off its style position; empty when hidden
+ * Make the fighter behave like in Chrome: a 30 x 30 box at its style
+ * position; empty when hidden
  */
 function chromeLikeLayout () {
   const reads = vi.fn()
@@ -24,7 +25,7 @@ function chromeLikeLayout () {
     if (element.classList.contains('is-hide')) {
       return new DOMRect(0, 0, 0, 0)
     }
-    return new DOMRect(parseFloat(element.style.left) - 6.2, parseFloat(element.style.top) - 6.2, 42.4, 42.4)
+    return new DOMRect(parseFloat(element.style.left), parseFloat(element.style.top), 30, 30)
   })
   return reads
 }
@@ -87,5 +88,31 @@ describe('Fighter', () => {
     expect(fighter.rect).toEqual({ left: 0, top: 0, right: 0, bottom: 0 })
     // Like v1.1.0, a hidden fighter is placed without the size offset
     expect(fighter.node.style.top).toBe('200px')
+  })
+})
+
+describe('choosing the emoji', () => {
+  test('the airplane is used by default, without turning it', () => {
+    expect(fighter.node.dataset.emoji).toBe('✈️')
+    expect(fighter.node.style.transform).toBe('')
+  })
+
+  test('a fighter can be made with another emoji', () => {
+    fighter.remove()
+    fighter = new Fighter(new SilentSound(), { fire: () => {}, bomb: () => {} }, 100, 200, fighterSkin('ufo'))
+    expect(fighter.node.dataset.emoji).toBe('🛸')
+  })
+
+  test('changing the emoji while playing changes how it looks, and reads no layout', () => {
+    const reads = chromeLikeLayout()
+    fighter.start()
+    reads.mockClear()
+    fighter.setSkin(fighterSkin('helicopter'))
+    expect(fighter.node.dataset.emoji).toBe('🚁')
+    move(250, 260)
+    fighter.update()
+    expect(reads).not.toHaveBeenCalled()
+    const real = fighter.node.getBoundingClientRect()
+    expect(fighter.rect).toEqual({ left: real.left, top: real.top, right: real.right, bottom: real.bottom })
   })
 })

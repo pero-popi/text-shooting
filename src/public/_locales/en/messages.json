@@ -130,5 +130,17 @@
   },
   "soundTitle": {
     "message": "Sound on/off"
+  },
+  "fighter": {
+    "message": "Ship"
+  },
+  "fighterTitle": {
+    "message": "Choose your ship"
+  },
+  "fighterText": {
+    "message": "Changes your ship's emoji."
+  },
+  "fighterNote": {
+    "message": "You choose it the first time you play. Your choice is remembered."
   }
 }

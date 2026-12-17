@@ -20,7 +20,7 @@ describe('ControlBar', () => {
     expect(hosts).toHaveLength(1)
     expect(hosts[0]!.shadowRoot).toBeNull()
     expect(hosts[0]!.childNodes).toHaveLength(0)
-    expect(bar.root.querySelectorAll('button')).toHaveLength(4)
+    expect(bar.root.querySelectorAll('button')).toHaveLength(13)
   })
 
   test('has Start, Reset and End buttons', () => {
@@ -97,6 +97,52 @@ describe('ControlBar', () => {
     bar.renderSound(true)
     bar.render(playing)
     expect(bar.soundButton.textContent).toBe('🔊')
+  })
+
+  test('the fighter button shows the chosen emoji, and the list is closed at first', () => {
+    const bar = new ControlBar()
+    expect(bar.fighterButton.dataset.name).toBe('fighter')
+    expect(bar.fighterButton.textContent).toBe('✈️')
+    expect(bar.fighterButton.getAttribute('aria-label')).toBe('自機')
+    expect(bar.fighterButton.title).toBe('自機の絵文字を選ぶ')
+    expect(bar.fighterButton.getAttribute('aria-expanded')).toBe('false')
+    expect(bar.pickerOpen).toBe(false)
+    bar.renderFighter('dragon')
+    expect(bar.fighterButton.textContent).toBe('🐉')
+  })
+
+  test('the list has the 8 emoji, and marks the chosen one', () => {
+    const bar = new ControlBar()
+    expect(bar.pickerButtons.map((button) => button.textContent)).toEqual(['✈️', '🚀', '🛸', '🛩️', '🚁', '🐉', '🦅', '🐟'])
+    bar.renderFighter('ufo')
+    expect(bar.pickerButtons.filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.dataset.fighter)).toEqual(['ufo'])
+  })
+
+  test('the list opens and closes', () => {
+    const bar = new ControlBar()
+    bar.openPicker()
+    expect(bar.pickerOpen).toBe(true)
+    expect(bar.fighterButton.getAttribute('aria-expanded')).toBe('true')
+    bar.closePicker()
+    expect(bar.pickerOpen).toBe(false)
+    expect(bar.fighterButton.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  test('in English, the fighter button is named Ship', () => {
+    useLanguage('en')
+    const bar = new ControlBar()
+    expect(bar.fighterButton.getAttribute('aria-label')).toBe('Ship')
+    expect(bar.fighterButton.title).toBe('Choose your ship')
+  })
+
+  test('the fighter button and the list can be pressed in every phase', () => {
+    const bar = new ControlBar()
+    bar.openPicker()
+    for (const phase of ['idle', 'playing', 'gameover'] as const) {
+      bar.render({ ...idle, phase })
+      expect(bar.fighterButton.disabled).toBe(false)
+      bar.pickerButtons.forEach((button) => expect(button.disabled).toBe(false))
+    }
   })
 
   test('buttons can be listened to', () => {

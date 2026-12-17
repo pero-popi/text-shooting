@@ -130,5 +130,17 @@
   },
   "soundTitle": {
     "message": "サウンド ON/OFF"
+  },
+  "fighter": {
+    "message": "自機"
+  },
+  "fighterTitle": {
+    "message": "自機の絵文字を選ぶ"
+  },
+  "fighterText": {
+    "message": "自機の絵文字を選び直します。"
+  },
+  "fighterNote": {
+    "message": "初めて起動したときに選べます。選んだ絵文字は次回も引き継がれます。"
   }
 }

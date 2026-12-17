@@ -9,6 +9,7 @@
 }
 
 .bar {
+  position: relative;
   box-sizing: border-box;
   width: 210px;
   padding: 10px 10px 8px;
@@ -82,4 +83,37 @@ button:disabled {
   border-color: #909090;
   color: #909090;
   cursor: auto;
+}
+
+button[data-name="fighter"] {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 26px;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.picker[hidden] {
+  display: none;
+}
+
+.picker button {
+  padding: 3px 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.picker button[aria-pressed="true"] {
+  border-width: 2px;
+  background: #e6f4fb;
 }

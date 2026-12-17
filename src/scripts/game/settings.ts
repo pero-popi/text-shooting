@@ -1,3 +1,5 @@
+import { DEFAULT_FIGHTER, isFighterId, type FighterId } from './fighter-skins'
+
 /**
  * Key of the sound setting in storage.local
  */
@@ -28,5 +30,41 @@ export async function saveSoundEnabled (enabled: boolean): Promise<void> {
     await browser.storage.local.set({ [SOUND_KEY]: enabled })
   } catch {
     // The next game starts with the previous setting
+  }
+}
+
+/**
+ * Key of the chosen fighter in storage.local
+ */
+export const FIGHTER_KEY = 'fighter'
+
+/**
+ * Read the fighter the player chose.
+ * @returns The chosen fighter; undefined if the player has never chosen
+ * one; the default if the stored value is not a fighter or cannot be read
+ */
+export async function loadFighter (): Promise<FighterId | undefined> {
+  try {
+    const stored = await browser.storage.local.get(FIGHTER_KEY)
+    const value: unknown = stored[FIGHTER_KEY]
+    if (value === undefined) {
+      return undefined
+    }
+    return isFighterId(value) ? value : DEFAULT_FIGHTER
+  } catch {
+    return DEFAULT_FIGHTER
+  }
+}
+
+/**
+ * Remember the chosen fighter, for the next game in any tab.
+ * A failed save is ignored: the choice still applies in this tab.
+ * @param id Chosen fighter
+ */
+export async function saveFighter (id: FighterId): Promise<void> {
+  try {
+    await browser.storage.local.set({ [FIGHTER_KEY]: id })
+  } catch {
+    // The next game starts with the previous choice
   }
 }

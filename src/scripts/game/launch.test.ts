@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { launch } from './launch'
-import { saveSoundEnabled } from './settings'
+import { saveFighter, saveSoundEnabled } from './settings'
 import Sound, { type SoundName } from './sound'
 
 class SilentSound extends Sound {
@@ -59,6 +59,22 @@ describe('launch', () => {
     const game = launch({ sound })!
     await vi.waitFor(() => expect(game.bar.soundButton.textContent).toBe(icon))
     expect(sound.enabled).toBe(enabled)
+    game.dispose()
+  })
+
+  test('opens the list of emoji for a player who has never chosen one', async () => {
+    fakeBrowser.reset()
+    const game = launch({ sound: new SilentSound() })!
+    await vi.waitFor(() => expect(game.bar.pickerOpen).toBe(true))
+    game.dispose()
+  })
+
+  test('starts with the saved fighter, with the list closed', async () => {
+    fakeBrowser.reset()
+    await saveFighter('ufo')
+    const game = launch({ sound: new SilentSound() })!
+    await vi.waitFor(() => expect(game.bar.fighterButton.textContent).toBe('🛸'))
+    expect(game.bar.pickerOpen).toBe(false)
     game.dispose()
   })
 })

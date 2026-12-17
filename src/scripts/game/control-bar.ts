@@ -1,4 +1,5 @@
 import { t } from '../i18n'
+import { FIGHTER_SKINS, fighterSkin, type FighterId } from './fighter-skins'
 import styles from './control-bar.css?inline'
 import { RULES, type GameState } from './state'
 
@@ -45,6 +46,21 @@ class ControlBar {
   readonly soundButton: HTMLButtonElement
 
   /**
+   * Shows the fighter's emoji and opens the list of emoji to choose from
+   */
+  readonly fighterButton: HTMLButtonElement
+
+  /**
+   * One button per emoji in the list, in FIGHTER_SKINS order
+   */
+  readonly pickerButtons: HTMLButtonElement[]
+
+  /**
+   * List of emoji to choose from, shown only while open
+   */
+  #picker: HTMLElement
+
+  /**
    * Life gauge
    */
   #life: HTMLElement
@@ -82,9 +98,22 @@ class ControlBar {
     this.soundButton.setAttribute('aria-label', t('sound'))
     this.soundButton.title = t('soundTitle')
     buttons.append(this.startButton, this.resetButton, this.endButton, this.soundButton)
-    bar.append(this.#life, score, this.#bombs, buttons)
+    this.fighterButton = ControlBar.#button('', 'fighter')
+    this.fighterButton.setAttribute('aria-label', t('fighter'))
+    this.fighterButton.title = t('fighterTitle')
+    this.#picker = ControlBar.#element('div', 'picker')
+    this.#picker.hidden = true
+    this.pickerButtons = FIGHTER_SKINS.map((skin) => {
+      const button = ControlBar.#button(skin.emoji, 'pick')
+      button.dataset.fighter = skin.id
+      return button
+    })
+    this.#picker.append(...this.pickerButtons)
+    bar.append(this.fighterButton, this.#life, score, this.#bombs, this.#picker, buttons)
     this.root.appendChild(bar)
     this.renderSound(false)
+    this.renderFighter('airplane')
+    this.closePicker()
   }
 
   /**
@@ -122,6 +151,40 @@ class ControlBar {
   renderSound (enabled: boolean): void {
     this.soundButton.textContent = enabled ? '🔊' : '🔇'
     this.soundButton.setAttribute('aria-pressed', String(enabled))
+  }
+
+  /**
+   * Show the chosen fighter on its button and in the list
+   * @param id Chosen fighter
+   */
+  renderFighter (id: FighterId): void {
+    this.fighterButton.textContent = fighterSkin(id).emoji
+    this.pickerButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.fighter === id))
+    })
+  }
+
+  /**
+   * Whether the list of emoji is open
+   */
+  get pickerOpen (): boolean {
+    return !this.#picker.hidden
+  }
+
+  /**
+   * Open the list of emoji
+   */
+  openPicker (): void {
+    this.#picker.hidden = false
+    this.fighterButton.setAttribute('aria-expanded', 'true')
+  }
+
+  /**
+   * Close the list of emoji
+   */
+  closePicker (): void {
+    this.#picker.hidden = true
+    this.fighterButton.setAttribute('aria-expanded', 'false')
   }
 
   /**

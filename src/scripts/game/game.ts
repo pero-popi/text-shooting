@@ -6,7 +6,8 @@ import FighterShot, { SHOT_PATTERNS, ShotMetrics } from './fighter-shot'
 import Item from './item'
 import GameLoop from './loop'
 import Scheduler from './scheduler'
-import { saveSoundEnabled } from './settings'
+import { DEFAULT_FIGHTER, fighterSkin, type FighterId } from './fighter-skins'
+import { saveFighter, saveSoundEnabled } from './settings'
 import Sound from './sound'
 import Stage, { type Measure } from './stage'
 import TargetSnapshot from './target-snapshot'
@@ -49,6 +50,11 @@ export type GameOptions = {
    * ignored if the player has pressed the sound button first.
    */
   soundEnabled?: Promise<boolean>
+  /**
+   * The saved fighter: undefined if the player has never chosen one, which
+   * opens the list of emoji. Ignored if the player has chosen one first.
+   */
+  fighter?: Promise<FighterId | undefined>
 }
 
 /**
@@ -160,6 +166,16 @@ class Game {
    */
   #disposed = false
 
+  /**
+   * The fighter's emoji
+   */
+  #fighterId: FighterId = DEFAULT_FIGHTER
+
+  /**
+   * Whether the player has chosen an emoji in this tab
+   */
+  #fighterChosen = false
+
   constructor (options: GameOptions = {}) {
     this.#stage = new Stage(options.root, options.measure)
     this.#sound = options.sound ?? new Sound()
@@ -175,6 +191,31 @@ class Game {
     this.page.addEventListener(this.#bar.resetButton, 'click', () => this.reset())
     this.page.addEventListener(this.#bar.endButton, 'click', () => this.end())
     this.page.addEventListener(this.#bar.soundButton, 'click', () => this.toggleSound())
+    this.page.addEventListener(this.#bar.fighterButton, 'click', () => {
+      if (this.#bar.pickerOpen) {
+        this.#bar.closePicker()
+      } else {
+        this.#bar.openPicker()
+      }
+    })
+    this.#bar.pickerButtons.forEach((button) => {
+      this.page.addEventListener(button, 'click', () => this.chooseFighter(button.dataset.fighter as FighterId))
+    })
+    this.#bar.renderFighter(this.#fighterId)
+    options.fighter?.then((saved) => {
+      // The player's own choice, or the end of the game, wins over a late setting
+      if (this.#fighterChosen || this.#disposed) {
+        return
+      }
+      if (saved === undefined) {
+        // Never chosen: offer the list once, until the player picks one
+        this.#bar.openPicker()
+        return
+      }
+      this.#fighterId = saved
+      this.#bar.renderFighter(saved)
+      this.#fighter?.setSkin(fighterSkin(saved))
+    }).catch(() => {})
     this.#bar.renderSound(this.#sound.enabled)
     options.soundEnabled?.then((enabled) => {
       // The player's own choice, or the end of the game, wins over a late setting
@@ -184,6 +225,27 @@ class Game {
       this.#sound.setEnabled(enabled)
       this.#bar.renderSound(enabled)
     }).catch(() => {})
+  }
+
+  /**
+   * The fighter's emoji
+   */
+  get fighterId (): FighterId {
+    return this.#fighterId
+  }
+
+  /**
+   * Change the fighter's emoji, also while playing, show it on the bar and
+   * remember it. The game itself is not affected.
+   * @param id Chosen fighter
+   */
+  chooseFighter (id: FighterId): void {
+    this.#fighterChosen = true
+    this.#fighterId = id
+    this.#bar.renderFighter(id)
+    this.#bar.closePicker()
+    this.#fighter?.setSkin(fighterSkin(id))
+    saveFighter(id)
   }
 
   /**
@@ -237,6 +299,7 @@ class Game {
       return false
     }
     this.#state = next
+    this.#bar.closePicker()
     this.#stage.create()
     this.#stage.setTarget()
     this.#snapshot = undefined
@@ -252,7 +315,7 @@ class Game {
     const fighter = new Fighter(this.#sound, {
       fire: () => this.#fire(),
       bomb: () => this.#bomb()
-    }, this.#mouse.x, this.#mouse.y)
+    }, this.#mouse.x, this.#mouse.y, fighterSkin(this.#fighterId))
     this.#fighter = fighter
     fighter.start()
     this.#loop.add(fighter)

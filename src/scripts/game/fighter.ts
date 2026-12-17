@@ -1,5 +1,6 @@
 import { CONTROL_BAR_TAG } from './control-bar'
 import type { Actor } from './loop'
+import { DEFAULT_FIGHTER, fighterSkin, type FighterSkin } from './fighter-skins'
 import { EMPTY_RECT, type Rect } from './rect'
 import Scheduler from './scheduler'
 import type Sound from './sound'
@@ -101,12 +102,22 @@ class Fighter implements Actor {
    * @param mouseX Mouse X position
    * @param mouseY Mouse Y position
    */
-  constructor (sound: Sound, actions: FighterActions, mouseX: number, mouseY: number) {
+  constructor (sound: Sound, actions: FighterActions, mouseX: number, mouseY: number, skin: FighterSkin = fighterSkin(DEFAULT_FIGHTER)) {
     this.#sound = sound
     this.#actions = actions
     this.#mouseX = mouseX
     this.#mouseY = mouseY
     this.#node = document.createElement('fighter')
+    this.#applySkin(skin)
+  }
+
+  /**
+   * Change the emoji. The element keeps its size whatever the emoji, so
+   * its box does not need measuring again.
+   * @param skin New skin
+   */
+  setSkin (skin: FighterSkin): void {
+    this.#applySkin(skin)
   }
 
   /**
@@ -260,6 +271,14 @@ class Fighter implements Actor {
     this.#left = this.#mouseX - (height / 2)
     this.#node.style.top = this.#top + 'px'
     this.#node.style.left = this.#left + 'px'
+  }
+
+  /**
+   * Show the skin's emoji
+   * @param skin Skin
+   */
+  #applySkin (skin: FighterSkin): void {
+    this.#node.dataset.emoji = skin.emoji
   }
 
   /**
