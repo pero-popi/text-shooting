@@ -1,10 +1,10 @@
 /**
  *  Load module
  */
-import Enemy from './modules/enemy'
-import Fighter from './modules/fighter'
-import Stage from './modules/stage'
-import Status from './modules/status'
+import Enemy from '../scripts/modules/enemy'
+import Fighter from '../scripts/modules/fighter'
+import Stage from '../scripts/modules/stage'
+import Status from '../scripts/modules/status'
 
 /**
  * Execution class
@@ -215,4 +215,7 @@ class Main {
   }
 }
 
-new Main()
+export default defineUnlistedScript(() => {
+  // eslint-disable-next-line no-new -- Main sets itself up in its constructor
+  new Main()
+})

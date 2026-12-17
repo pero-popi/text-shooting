@@ -55,8 +55,8 @@ class Stage {
     this.#splitNodes(document.body.childNodes)
     document.querySelectorAll('char').forEach((node) => {
       const rect = node.getBoundingClientRect()
-      if ((rect.top >= 0 && rect.bottom <= window.innerHeight) && node.offsetWidth !== 0 
-      && node.offsetHeight !== 0 && !node.classList.contains('is-hide')) {
+      if ((rect.top >= 0 && rect.bottom <= window.innerHeight) && node.offsetWidth !== 0 &&
+      node.offsetHeight !== 0 && !node.classList.contains('is-hide')) {
         node.dataset.target = true
       } else {
         node.dataset.target = false
@@ -73,10 +73,10 @@ class Stage {
     nodes.forEach((node) => {
       if (!node.tagName) {
         this.#splitNode(node)
-      } else if (node.tagName.toLowerCase() !== 'point' && node.tagName.toLowerCase() !== 'bomber' 
-      && node.tagName.toLowerCase() !== 'wrap' && node.tagName.toLowerCase() !== 'char' 
-      && node.tagName.toLowerCase() !== 'item' && node.tagName.toLowerCase() !== 'start' 
-      && node.tagName.toLowerCase() !== 'reset' && node.tagName.toLowerCase() !== 'start-text') {
+      } else if (node.tagName.toLowerCase() !== 'point' && node.tagName.toLowerCase() !== 'bomber' &&
+      node.tagName.toLowerCase() !== 'wrap' && node.tagName.toLowerCase() !== 'char' &&
+      node.tagName.toLowerCase() !== 'item' && node.tagName.toLowerCase() !== 'start' &&
+      node.tagName.toLowerCase() !== 'reset' && node.tagName.toLowerCase() !== 'start-text') {
         this.#splitNode(node)
       }
     })

@@ -25,3 +25,7 @@ yarn-error.log*
 .buildpath
 .project
 .settings
+
+# WXT
+.output/
+.wxt/
