@@ -1,5 +1,17 @@
+import type Fighter from './fighter'
 import Item from './item'
 import Status from './status'
+
+/**
+ * Bounding box of an enemy, taken when the shot is fired
+ */
+type EnemyRect = {
+  node: HTMLElement
+  top: number
+  left: number
+  right: number
+  bottom: number
+}
 
 /**
  * Fighter shot
@@ -8,49 +20,41 @@ import Status from './status'
 class ShotFighter {
   /**
    * Score
-   * @type {number}
    */
   static score = 0
 
   /**
    * Damage sound
-   * @type {HTMLAudioElement}
    */
-  static damageSound
+  static damageSound: HTMLAudioElement
 
   /**
    * Enemy list
-   * @type {Array<{node: Element, top: number, left: number, right: number, bottom: number}>}
    */
-  #enemyList = []
+  #enemyList: EnemyRect[] = []
 
   /**
    * Fighter
-   * @type {Fighter}
    */
-  #fighter
+  #fighter: Fighter
 
   /**
    * Element
-   * @type {Element}
    */
-  #node
+  #node: HTMLElement | null
 
   /**
    * Current position
-   * @type {number}
    */
   #position = 0
 
   /**
    * Movement speed
-   * @type {number}
    */
   #speed = 5
 
   /**
    * Type
-   * @type {number}
    */
   #type = 0
 
@@ -59,21 +63,21 @@ class ShotFighter {
    * @static
    */
   static {
-    ShotFighter.damageSound = document.getElementById('text-shooting-damage1')
+    ShotFighter.damageSound = document.getElementById('text-shooting-damage1') as HTMLAudioElement
   }
 
   /**
    * @constructor
-   * @param {Fighter} fighter Fighter
-   * @param {number} type Type
+   * @param fighter Fighter
+   * @param type Type
    */
-  constructor (fighter, type) {
+  constructor (fighter: Fighter, type: number) {
     this.#fighter = fighter
     this.#type = type
     this.#node = document.createElement('shot-fighter')
     this.#node.innerHTML = '●'
     document.body.appendChild(this.#node)
-    document.querySelectorAll('char[data-target="true"]').forEach((node) => {
+    document.querySelectorAll<HTMLElement>('char[data-target="true"]').forEach((node) => {
       const rect = node.getBoundingClientRect()
       this.#enemyList.push({
         node,
@@ -87,20 +91,18 @@ class ShotFighter {
 
   /**
    * Create
-   * @returns {void}
    */
-  create () {
-    this.#node.style.top = parseInt(this.#fighter.node.style.top) + (this.#fighter.node.clientHeight / 2) - (this.#node.clientHeight / 2) - 6 + 'px'
-    this.#node.style.left = parseInt(this.#fighter.node.style.left) + (this.#fighter.node.clientWidth / 2) - (this.#node.clientWidth / 2) - 6 + 'px'
-    this.#node.classList.add('is-active')
+  create (): void {
+    this.#node!.style.top = parseInt(this.#fighter.node.style.top) + (this.#fighter.node.clientHeight / 2) - (this.#node!.clientHeight / 2) - 6 + 'px'
+    this.#node!.style.left = parseInt(this.#fighter.node.style.left) + (this.#fighter.node.clientWidth / 2) - (this.#node!.clientWidth / 2) - 6 + 'px'
+    this.#node!.classList.add('is-active')
     this.#move()
   }
 
   /**
    * Move
-   * @returns {void}
    */
-  #move () {
+  #move (): void {
     if (!this.#node) {
       return
     }
@@ -129,9 +131,9 @@ class ShotFighter {
 
   /**
    * Hit test
-   * @returns {boolean} True if there is a collision
+   * @returns True if there is a collision
    */
-  #hitTest () {
+  #hitTest (): boolean {
     if (!this.#node) {
       return true
     }
@@ -182,9 +184,9 @@ class ShotFighter {
       }
       if (shot.left < enemy.right && shot.top < enemy.bottom && shot.right > enemy.left && shot.bottom > enemy.top) {
         enemy.node.classList.add('is-hide')
-        enemy.node.dataset.target = false
+        enemy.node.dataset.target = 'false'
         this.#remove()
-        const point = document.querySelector('point div span')
+        const point = document.querySelector('point div span')!
         Status.score++
         ShotFighter.score++
         if (Status.score < 99999999999) {
@@ -206,11 +208,10 @@ class ShotFighter {
 
   /**
    * Remove
-   * @returns {void}
    */
-  #remove () {
-    this.#node.classList.add('is-hide')
-    this.#node.innerHTML = ''
+  #remove (): void {
+    this.#node!.classList.add('is-hide')
+    this.#node!.innerHTML = ''
     this.#node = null
   }
 }

@@ -3,10 +3,11 @@ import globals from 'globals'
 
 export default [
   ...neostandard({
+    ts: true,
     ignores: ['.output/**', '.wxt/**']
   }),
   {
-    files: ['src/**/*.js'],
+    files: ['src/**/*.{js,ts}'],
     languageOptions: {
       globals: {
         ...globals.browser,

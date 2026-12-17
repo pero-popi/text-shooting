@@ -1,3 +1,5 @@
+import type Fighter from './fighter'
+
 /**
  * Item
  * @public
@@ -5,51 +7,43 @@
 class Item {
   /**
    * Element
-   * @type {Element}
    */
-  #node
+  #node: HTMLElement | null
 
   /**
    * Fighter
-   * @type {Fighter}
    */
-  #fighter
+  #fighter: Fighter
 
   /**
    * X position
-   * @type {number}
    */
   #posX = 100
 
   /**
    * Y position
-   * @type {number}
    */
   #posY = 50
 
   /**
    * Speed in X direction
-   * @type {number}
    */
   #speedX = 2
 
   /**
    * Speed in Y direction
-   * @type {number}
    */
   #speedY = 1
 
   /**
    * Item type
-   * @type {number}
    */
-  #type
+  #type!: number
 
   /**
    * Item list
-   * @type {string[]}
    */
-  #itemList = [
+  #itemList: string[] = [
     '💥',
     '🏥',
     '🆙',
@@ -60,35 +54,33 @@ class Item {
 
   /**
    * Item sound
-   * @type {HTMLAudioElement}
    */
-  #itemSound
+  #itemSound: HTMLAudioElement
 
   /**
    * @constructor
+   * @param fighter Fighter
    */
-  constructor (fighter) {
+  constructor (fighter: Fighter) {
     this.#node = document.createElement('item')
-    this.#itemSound = document.getElementById('text-shooting-item')
+    this.#itemSound = document.getElementById('text-shooting-item') as HTMLAudioElement
     this.#fighter = fighter
   }
 
   /**
    * Create
-   * @returns {void}
    */
-  create () {
+  create (): void {
     this.#type = Math.floor(Math.random() * this.#itemList.length)
-    this.#node.innerHTML = this.#itemList[this.#type]
-    document.body.appendChild(this.#node)
+    this.#node!.innerHTML = this.#itemList[this.#type]!
+    document.body.appendChild(this.#node!)
     this.#move()
   }
 
   /**
    * Move
-   * @returns {void}
    */
-  #move () {
+  #move (): void {
     if (!this.#node) {
       return
     }
@@ -119,9 +111,9 @@ class Item {
 
   /**
    * Hit test
-   * @returns {boolean} True if there is a collision
+   * @returns True if there is a collision
    */
-  #hitTest () {
+  #hitTest (): boolean {
     if (!this.#node) {
       return false
     }
@@ -154,11 +146,10 @@ class Item {
 
   /**
    * Remove
-   * @returns {void}
    */
-  #remove () {
+  #remove (): void {
     try {
-      document.body.removeChild(this.#node)
+      document.body.removeChild(this.#node!)
     } catch (e) {
       console.log(e)
     }

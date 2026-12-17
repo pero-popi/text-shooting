@@ -6,6 +6,19 @@ import Fighter from '../scripts/modules/fighter'
 import Stage from '../scripts/modules/stage'
 import Status from '../scripts/modules/status'
 
+declare global {
+  interface Window {
+    /**
+     * WordPress emoji settings (present on WordPress sites)
+     */
+    _wpemojiSettings?: unknown
+    /**
+     * Twemoji library (present on WordPress sites)
+     */
+    twemoji?: unknown
+  }
+}
+
 /**
  * Execution class
  * @public
@@ -13,75 +26,63 @@ import Status from '../scripts/modules/status'
 class Main {
   /**
    * Boolean value of whether the reset was performed
-   * @type {boolean}
    */
   #isReset = true
 
   /**
    * Timeout ID
-   * @type {NodeJS.Timeout | null}
    */
-  #timeoutId = null
+  #timeoutId: ReturnType<typeof setTimeout> | undefined = undefined
 
   /**
    * Status
-   * @type {Status}
    */
-  #status
+  #status!: Status
 
   /**
    * Stage
-   * @type {Stage}
    */
-  #stage
+  #stage: Stage | undefined
 
   /**
    * Fighter
-   * @type {Fighter}
    */
-  #fighter
+  #fighter: Fighter | undefined
 
   /**
    * Enemy
-   * @type {Enemy}
    */
-  #enemy
+  #enemy: Enemy | undefined
 
   /**
    * Reset button
-   * @type {HTMLDivElement}
    */
-  #reset
+  #reset!: HTMLDivElement
 
   /**
    * Start button
-   * @type {HTMLDivElement}
    */
-  #start
+  #start!: HTMLDivElement
 
   /**
    * URL
-   * @type {string}
    */
-  #url
+  #url!: string
 
   /**
    * Mouse X position
-   * @type {number}
    */
   #mouseX = 0
 
   /**
    * Mouse Y position
-   * @type {number}
    */
   #mouseY = 0
 
   /**
    * Start sound
-   * @type {HTMLAudioElement}
    */
-  #startSound
+  #startSound!: HTMLAudioElement
 
   /**
    * @constructor
@@ -94,9 +95,9 @@ class Main {
       }
       this.#status = new Status()
       this.#status.create()
-      this.#reset = document.querySelector('status reset div')
-      this.#start = document.querySelector('status start div')
-      this.#startSound = document.getElementById('text-shooting-start')
+      this.#reset = document.querySelector<HTMLDivElement>('status reset div')!
+      this.#start = document.querySelector<HTMLDivElement>('status start div')!
+      this.#startSound = document.getElementById('text-shooting-start') as HTMLAudioElement
       document.addEventListener('mousemove', (event) => {
         this.#mouseX = event.clientX
         this.#mouseY = event.clientY
@@ -107,9 +108,10 @@ class Main {
         }
         this.#isReset = true
         this.#status.hide()
-        this.#fighter.remove()
-        this.#enemy.remove()
-        this.#stage.remove()
+        // The game has been started at least once when #isReset is false
+        this.#fighter!.remove()
+        this.#enemy!.remove()
+        this.#stage!.remove()
         document.querySelectorAll('start-text').forEach((node) => {
           try {
             document.body.removeChild(node)

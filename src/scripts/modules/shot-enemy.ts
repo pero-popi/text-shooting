@@ -1,3 +1,5 @@
+import type Fighter from './fighter'
+
 /**
  * Enemy shot
  * @public
@@ -5,49 +7,41 @@
 class ShotEnemy {
   /**
    * Damage sound
-   * @type {HTMLAudioElement}
    */
-  static damageSound
+  static damageSound: HTMLAudioElement
 
   /**
    * Enemy
-   * @type {Enemy}
    */
-  #enemy
+  #enemy: HTMLElement
 
   /**
    * Fighter
-   * @type {Fighter}
    */
-  #fighter
+  #fighter: Fighter
 
   /**
    * Fighter position
-   * @type {DOMRect}
    */
-  #fighterRect
+  #fighterRect!: DOMRect
 
   /**
    * Element
-   * @type {Element}
    */
-  #node
+  #node: HTMLElement | null
 
   /**
    * Element position
-   * @type {DOMRect}
    */
-  #nodeRect
+  #nodeRect!: DOMRect
 
   /**
    * Angle
-   * @type {number}
    */
-  #angle
+  #angle!: number
 
   /**
    * Movement speed
-   * @type {number}
    */
   #speed = 5
 
@@ -56,15 +50,15 @@ class ShotEnemy {
    * @static
    */
   static {
-    ShotEnemy.damageSound = document.getElementById('text-shooting-damage2')
+    ShotEnemy.damageSound = document.getElementById('text-shooting-damage2') as HTMLAudioElement
   }
 
   /**
    * @constructor
-   * @param {Enemy} enemy Enemy
-   * @param {Fighter} fighter Fighter
+   * @param enemy Enemy
+   * @param fighter Fighter
    */
-  constructor (enemy, fighter) {
+  constructor (enemy: HTMLElement, fighter: Fighter) {
     this.#enemy = enemy
     this.#fighter = fighter
     this.#node = document.createElement('shot-enemy')
@@ -74,15 +68,14 @@ class ShotEnemy {
 
   /**
    * Create
-   * @returns {void}
    */
-  create () {
+  create (): void {
     const rect = this.#enemy.getBoundingClientRect()
-    this.#node.style.top = rect.top + (rect.height / 2) - (rect.height / 2) - 2 + 'px'
-    this.#node.style.left = rect.left + (rect.width / 2) - (rect.width / 2) - 2 + 'px'
-    this.#node.classList.add('is-active')
+    this.#node!.style.top = rect.top + (rect.height / 2) - (rect.height / 2) - 2 + 'px'
+    this.#node!.style.left = rect.left + (rect.width / 2) - (rect.width / 2) - 2 + 'px'
+    this.#node!.classList.add('is-active')
     this.#fighterRect = this.#fighter.node.getBoundingClientRect()
-    this.#nodeRect = this.#node.getBoundingClientRect()
+    this.#nodeRect = this.#node!.getBoundingClientRect()
     this.#angle = Math.atan2((this.#fighterRect.top - this.#nodeRect.top), (this.#fighterRect.left - this.#nodeRect.left))
     if (this.#nodeRect.top !== -2 && this.#nodeRect.left !== -2) {
       this.#move()
@@ -93,9 +86,8 @@ class ShotEnemy {
 
   /**
    * Move
-   * @returns {void}
    */
-  #move () {
+  #move (): void {
     if (!this.#node || this.#node.classList.contains('is-hide')) {
       return
     }
@@ -109,9 +101,9 @@ class ShotEnemy {
 
   /**
    * Hit test
-   * @returns {boolean} True if there is a collision
+   * @returns True if there is a collision
    */
-  #hitTest () {
+  #hitTest (): boolean {
     if (!this.#node) {
       return true
     }
@@ -150,11 +142,10 @@ class ShotEnemy {
 
   /**
    * Remove
-   * @returns {void}
    */
-  #remove () {
-    this.#node.classList.add('is-hide')
-    this.#node.innerHTML = ''
+  #remove (): void {
+    this.#node!.classList.add('is-hide')
+    this.#node!.innerHTML = ''
     this.#node = null
   }
 }

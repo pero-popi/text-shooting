@@ -5,27 +5,23 @@
 class Status {
   /**
    * Life
-   * @type {number}
    */
   static life = 10
 
   /**
    * Score
-   * @type {number}
    */
   static score = 10
 
   /**
    * Number of bombs
-   * @type {number}
    */
   static bomber = 3
 
   /**
    * Target element
-   * @type {Element}
    */
-  #node
+  #node: HTMLElement
 
   /**
    * @constructor
@@ -60,26 +56,23 @@ class Status {
 
   /**
    * Create
-   * @returns {void}
    */
-  create () {
+  create (): void {
     document.body.appendChild(this.#node)
   }
 
   /**
    * Show
-   * @returns {void}
    */
-  show () {
-    this.#node.querySelector('status point div').innerHTML = 'SCORE &nbsp;<span>0</span>'
+  show (): void {
+    this.#node.querySelector('status point div')!.innerHTML = 'SCORE &nbsp;<span>0</span>'
     this.#node.classList.add('is-show')
   }
 
   /**
    * Hide
-   * @returns {void}
    */
-  hide () {
+  hide (): void {
     this.#node.classList.remove('is-show')
   }
 }

@@ -3,101 +3,98 @@ import ShotFighter from './shot-fighter'
 import Status from './status'
 
 /**
+ * Event handlers registered on the document while the game is running
+ */
+type FighterEvents = {
+  keydown: (event: KeyboardEvent) => void
+  keyup: (event: KeyboardEvent) => void
+  mouseover: (event: MouseEvent) => void
+  mousemove: (event: MouseEvent) => void
+  mouseout: () => void
+}
+
+/**
  * Fighter
  * @public
  */
 class Fighter {
   /**
    * Element
-   * @type {Element}
    */
-  #node
+  #node!: HTMLElement
 
   /**
    * Events
-   * @type {{name: Function}}
    */
-  #events
+  #events: FighterEvents
 
   /**
    * Mouse X position
-   * @type {number}
    */
   #mouseX = 0
 
   /**
    * Mouse Y position
-   * @type {number}
    */
   #mouseY = 0
 
   /**
    * Fighter type
-   * @type {number}
    */
   #type = 1
 
   /**
    * Shot speed
-   * @type {number}
    */
   #shotSpeed = 100
 
   /**
    * Timeout ID
-   * @type {NodeJS.Timeout | null}
    */
-  #timeoutId = null
+  #timeoutId: ReturnType<typeof setTimeout> | undefined = undefined
 
   /**
    * Timeout ID2
-   * @type {NodeJS.Timeout | null}
    */
-  #timeoutId2 = null
+  #timeoutId2: ReturnType<typeof setTimeout> | undefined = undefined
 
   /**
    * Boolean value indicating whether the event has started
-   * @type {boolean}
    */
   #isStart = false
 
   /**
    * Boolean value of whether or not an attack is in progress
-   * @type {boolean}
    */
   #isAttack = false
 
   /**
    * Boolean value for whether or not the bomb is in use
-   * @type {boolean}
    */
   #isBomber = false
 
   /**
    * Shot sound
-   * @type {HTMLAudioElement}
    */
-  #shotSound
+  #shotSound: HTMLAudioElement
 
   /**
    * Bomb sound
-   * @type {HTMLAudioElement}
    */
-  #bomSound
+  #bomSound: HTMLAudioElement
 
   /**
    * Game over sound
-   * @type {HTMLAudioElement}
    */
-  #deadSound
+  #deadSound: HTMLAudioElement
 
   /**
    * @constructor
    */
   constructor () {
-    this.#shotSound = document.getElementById('text-shooting-shot')
-    this.#bomSound = document.getElementById('text-shooting-bom')
-    this.#deadSound = document.getElementById('text-shooting-dead')
+    this.#shotSound = document.getElementById('text-shooting-shot') as HTMLAudioElement
+    this.#bomSound = document.getElementById('text-shooting-bom') as HTMLAudioElement
+    this.#deadSound = document.getElementById('text-shooting-dead') as HTMLAudioElement
     this.#events = {
       keydown: (event) => {
         if (event.code === 'KeyZ') {
@@ -125,11 +122,10 @@ class Fighter {
 
   /**
    * Create
-   * @param {number} mouseX Mouse X position
-   * @param {number} mouseY Mouse Y position
-   * @returns {void}
+   * @param mouseX Mouse X position
+   * @param mouseY Mouse Y position
    */
-  create (mouseX, mouseY) {
+  create (mouseX: number, mouseY: number): void {
     this.#mouseX = mouseX
     this.#mouseY = mouseY
     this.#node = document.createElement('fighter')
@@ -140,11 +136,10 @@ class Fighter {
 
   /**
    * Start
-   * @param {number} mouseX Mouse X position
-   * @param {number} mouseY Mouse Y position
-   * @returns {void}
+   * @param mouseX Mouse X position
+   * @param mouseY Mouse Y position
    */
-  start (mouseX, mouseY) {
+  start (mouseX: number, mouseY: number): void {
     this.#mouseX = mouseX
     this.#mouseY = mouseY
     this.#node.classList.remove('is-hide')
@@ -160,39 +155,37 @@ class Fighter {
 
   /**
    * Get fighter type
-   * @returns {number} Fighter type
+   * @returns Fighter type
    */
-  get type () {
+  get type (): number {
     return this.#type
   }
 
   /**
    * Set fighter type
-   * @returns {void}
    */
-  set type (type) {
+  set type (type: number) {
     this.#type = type
   }
 
   /**
    * Get element
-   * @returns {Element} Element
+   * @returns Element
    */
-  get node () {
+  get node (): HTMLElement {
     return this.#node
   }
 
   /**
    * Damage
-   * @returns {void}
    */
-  damage () {
+  damage (): void {
     if (this.#node.classList.contains('is-hide')) {
       return
     }
     clearTimeout(this.#timeoutId2)
     this.#node.classList.add('is-damage')
-    const status = document.querySelector('status')
+    const status = document.querySelector('status')!
     status.classList.remove(`is-${Status.life}`)
     Status.life--
     status.classList.add(`is-${Status.life}`)
@@ -216,9 +209,8 @@ class Fighter {
 
   /**
    * Remove
-   * @returns {void}
    */
-  remove () {
+  remove (): void {
     document.removeEventListener('keydown', this.#events.keydown)
     document.removeEventListener('keyup', this.#events.keyup)
     document.removeEventListener('mouseover', this.#events.mouseover)
@@ -233,7 +225,7 @@ class Fighter {
     ShotFighter.score = 0
     this.#type = 1
     this.#createBomber()
-    const status = document.querySelector('status')
+    const status = document.querySelector('status')!
     if (status.classList.length !== 0) {
       status.classList.remove('is-show')
       status.classList.remove('is-0')
@@ -253,27 +245,24 @@ class Fighter {
 
   /**
    * Boolean value indicating whether the event has started
-   * @returns {boolean}
    */
-  isStart () {
+  isStart (): boolean {
     return this.#isStart
   }
 
   /**
    * Add bomb
-   * @returns {void}
    */
-  addBomber () {
+  addBomber (): void {
     Status.bomber++
     this.#createBomber()
   }
 
   /**
    * Add life
-   * @returns {void}
    */
-  addLife () {
-    const status = document.querySelector('status')
+  addLife (): void {
+    const status = document.querySelector('status')!
     status.classList.remove(`is-${Status.life}`)
     Status.life++
     if (Status.life > 10) {
@@ -284,9 +273,8 @@ class Fighter {
 
   /**
    * Add fighter type
-   * @returns {void}
    */
-  addType () {
+  addType (): void {
     if (this.#type === 2) {
       return
     }
@@ -295,10 +283,9 @@ class Fighter {
 
   /**
    * Mouse position setting
-   * @param {MouseEvent}
-   * @returns {void}
+   * @param event Mouse event
    */
-  #setPosition (event) {
+  #setPosition (event: MouseEvent): void {
     if (!this.#isStart) {
       this.#isStart = true
       document.body.classList.add('is-active')
@@ -313,9 +300,8 @@ class Fighter {
 
   /**
    * Move
-   * @returns {void}
    */
-  #move () {
+  #move (): void {
     this.#node.style.top = this.#mouseY - (this.#node.clientWidth / 2) + 'px'
     this.#node.style.left = this.#mouseX - (this.#node.clientHeight / 2) + 'px'
     requestAnimationFrame(this.#move.bind(this))
@@ -323,9 +309,8 @@ class Fighter {
 
   /**
    * Attack
-   * @returns {void}
    */
-  #attack () {
+  #attack (): void {
     if (!this.#isAttack) {
       this.#isAttack = true
       this.#shot()
@@ -334,9 +319,8 @@ class Fighter {
 
   /**
    * Shot
-   * @returns {void}
    */
-  #shot () {
+  #shot (): void {
     if (this.#node.classList.contains('is-hide')) {
       return
     }
@@ -376,19 +360,17 @@ class Fighter {
 
   /**
    * Cancel
-   * @returns {void}
    */
-  #cancel () {
+  #cancel (): void {
     clearTimeout(this.#timeoutId)
     this.#isAttack = false
   }
 
   /**
    * Bomb making
-   * @returns {void}
    */
-  #createBomber () {
-    const bomber = document.querySelector('status bomber div')
+  #createBomber (): void {
+    const bomber = document.querySelector('status bomber div')!
     bomber.innerHTML = ''
     let html = ''
     for (let i = 0; i < Status.bomber; i++) {
@@ -399,9 +381,8 @@ class Fighter {
 
   /**
    * Bomber
-   * @returns {void}
    */
-  #bomber () {
+  #bomber (): void {
     if (this.#node.classList.contains('is-hide')) {
       return
     }
@@ -416,9 +397,9 @@ class Fighter {
       document.querySelectorAll('shot-enemy').forEach((node) => {
         node.classList.add('is-hide')
       })
-      document.querySelectorAll('char[data-target="true"]').forEach((node) => {
+      document.querySelectorAll<HTMLElement>('char[data-target="true"]').forEach((node) => {
         node.classList.add('is-hide')
-        node.dataset.target = false
+        node.dataset.target = 'false'
       })
       this.#isBomber = false
       this.#bomSound.pause()

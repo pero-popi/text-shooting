@@ -1,3 +1,4 @@
+import type Fighter from './fighter'
 import ShotEnemy from './shot-enemy'
 
 /**
@@ -7,69 +8,62 @@ import ShotEnemy from './shot-enemy'
 class Enemy {
   /**
    * Boolean value of attack presence/absence
-   * @type {boolean}
    */
   static attackState = true
 
   /**
    * Enemy list
-   * @type {Element[]}
    */
-  #enemyList = []
+  #enemyList: HTMLElement[] = []
 
   /**
    * Fighter
-   * @type {Fighter}
    */
-  #fighter
+  #fighter: Fighter
 
   /**
    * Attack interval
-   * @type {number}
    */
-  #attackInterval
+  #attackInterval: number
 
   /**
    * Boolean value indicating whether the event has started
-   * @type {boolean}
    */
   #isStart = false
 
   /**
    * @constructor
-   * @param {Fighter} fighter Fighter
-   * @param {number} attackInterval Attack interval
+   * @param fighter Fighter
+   * @param attackInterval Attack interval
    */
-  constructor (fighter, attackInterval) {
+  constructor (fighter: Fighter, attackInterval: number) {
     this.#fighter = fighter
     this.#attackInterval = attackInterval
-    document.querySelectorAll('char').forEach((node) => {
+    document.querySelectorAll<HTMLElement>('char').forEach((node) => {
       this.#enemyList.push(node)
     })
   }
 
   /**
    * Create
-   * @returns {void}
    */
-  create () {
+  create (): void {
     this.#isStart = true
     this.#attack()
   }
 
   /**
    * Boolean value indicating whether the event has started
-   * @returns {boolean} True if the event is started
+   * @returns True if the event is started
    */
-  isStart () {
+  isStart (): boolean {
     return this.#isStart
   }
 
   /**
    * Remove
-   * @returns {void}
    */
-  remove () {
+  remove (): void {
     Enemy.attackState = false
     this.#enemyList.forEach((node) => {
       node.classList.remove('is-hide')
@@ -81,22 +75,20 @@ class Enemy {
 
   /**
    * Start
-   * @returns {void}
    */
-  start () {
+  start (): void {
     Enemy.attackState = true
     this.#attack()
   }
 
   /**
    * Attack
-   * @returns {void}
    */
-  #attack () {
+  #attack (): void {
     if (!Enemy.attackState) {
       return
     }
-    const list = document.querySelectorAll('char[data-target="true"]')
+    const list = document.querySelectorAll<HTMLElement>('char[data-target="true"]')
     if (list.length === 0) {
       setTimeout(() => {
         this.#attack()
@@ -104,7 +96,8 @@ class Enemy {
       return
     }
     const index = Math.floor(Math.random() * list.length)
-    const enemy = list[index]
+    // index is always within range because list is not empty
+    const enemy = list[index]!
     if (enemy.classList.contains('is-hide')) {
       this.#attack()
       return
