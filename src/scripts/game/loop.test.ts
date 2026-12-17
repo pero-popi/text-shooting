@@ -95,3 +95,26 @@ describe('GameLoop', () => {
     expect(scheduler.size).toBe(0)
   })
 })
+
+describe('frames', () => {
+  test('the viewport is read once per frame and given to every actor', () => {
+    const viewport = vi.fn(() => ({ width: 800, height: 600 }))
+    const loop = new GameLoop(new Scheduler(), viewport)
+    const seen: unknown[] = []
+    const watcher = (): Actor => ({
+      update (frame) {
+        seen.push(frame)
+        return true
+      },
+      remove () {}
+    })
+    loop.add(watcher())
+    loop.add(watcher())
+    viewport.mockClear()
+    seen.length = 0
+    loop.start()
+    vi.advanceTimersToNextFrame()
+    expect(viewport).toHaveBeenCalledTimes(1)
+    expect(seen).toEqual([{ width: 800, height: 600 }, { width: 800, height: 600 }])
+  })
+})

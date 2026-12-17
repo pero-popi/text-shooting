@@ -1,5 +1,6 @@
 import { CONTROL_BAR_TAG } from './control-bar'
 import type { Actor } from './loop'
+import { EMPTY_RECT, type Rect } from './rect'
 import Scheduler from './scheduler'
 import type Sound from './sound'
 
@@ -61,6 +62,24 @@ class Fighter implements Actor {
   #mouseY: number
 
   /**
+   * Size of the element (clientWidth / clientHeight), measured once at start.
+   * CSS fixes the size, so it never changes during a game.
+   */
+  #size = { width: 0, height: 0 }
+
+  /**
+   * Where the element's bounding box sits relative to its style position.
+   * The fighter is rotated, so its box is larger than its size and offset.
+   */
+  #box = { dx: 0, dy: 0, width: 0, height: 0 }
+
+  /**
+   * Position written to the element's style
+   */
+  #top = 0
+  #left = 0
+
+  /**
    * Whether Z is held and the fighter is firing
    */
   #isAttack = false
@@ -102,6 +121,27 @@ class Fighter implements Actor {
    */
   get hidden (): boolean {
     return this.#node.classList.contains('is-hide')
+  }
+
+  /**
+   * Size of the element, as clientWidth / clientHeight would give it.
+   * A hidden fighter (display: none) has no size, as in the DOM.
+   */
+  get size (): { width: number, height: number } {
+    return this.hidden ? { width: 0, height: 0 } : this.#size
+  }
+
+  /**
+   * Bounding box on screen, as getBoundingClientRect would give it, without
+   * reading the layout. A hidden fighter has an empty box, as in the DOM.
+   */
+  get rect (): Rect {
+    if (this.hidden) {
+      return EMPTY_RECT
+    }
+    const left = this.#left + this.#box.dx
+    const top = this.#top + this.#box.dy
+    return { left, top, right: left + this.#box.width, bottom: top + this.#box.height }
   }
 
   /**
@@ -154,7 +194,7 @@ class Fighter implements Actor {
     this.#scheduler.addEventListener(document, 'mouseout', () => {
       this.#node.classList.add('is-hide')
     })
-    this.#place()
+    this.#measure()
   }
 
   /**
@@ -215,8 +255,21 @@ class Fighter implements Actor {
    * Move the element to the mouse position
    */
   #place (): void {
-    this.#node.style.top = this.#mouseY - (this.#node.clientWidth / 2) + 'px'
-    this.#node.style.left = this.#mouseX - (this.#node.clientHeight / 2) + 'px'
+    const { width, height } = this.size
+    this.#top = this.#mouseY - (width / 2)
+    this.#left = this.#mouseX - (height / 2)
+    this.#node.style.top = this.#top + 'px'
+    this.#node.style.left = this.#left + 'px'
+  }
+
+  /**
+   * Measure the size and the bounding box once, at start, then place
+   */
+  #measure (): void {
+    this.#size = { width: this.#node.clientWidth, height: this.#node.clientHeight }
+    this.#place()
+    const rect = this.#node.getBoundingClientRect()
+    this.#box = { dx: rect.left - this.#left, dy: rect.top - this.#top, width: rect.width, height: rect.height }
   }
 
   /**

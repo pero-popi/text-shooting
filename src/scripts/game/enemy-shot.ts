@@ -1,5 +1,5 @@
-import type { Actor } from './loop'
-import { intersects, rectOf } from './rect'
+import type { Actor, Frame } from './loop'
+import { intersects, type Rect } from './rect'
 
 /**
  * Movement speed in pixels per frame
@@ -8,7 +8,9 @@ const SPEED = 5
 
 /**
  * A shot fired by an enemy character. It flies straight towards where the
- * fighter was when it was fired.
+ * fighter was when it was fired. Its position is read once when it is
+ * fired and then kept here, so it never reads the page's layout while it
+ * moves.
  * @public
  */
 class EnemyShot implements Actor {
@@ -18,9 +20,9 @@ class EnemyShot implements Actor {
   #node: HTMLElement
 
   /**
-   * Fighter element
+   * Where the fighter is now
    */
-  #fighter: HTMLElement
+  #fighter: () => Rect
 
   /**
    * Direction of travel in radians
@@ -33,6 +35,14 @@ class EnemyShot implements Actor {
   #placed: boolean
 
   /**
+   * Position (top / left) and size of the shot's box
+   */
+  #top: number
+  #left: number
+  #width: number
+  #height: number
+
+  /**
    * Called when the shot hits the fighter
    */
   #onHitFighter: () => void
@@ -40,10 +50,10 @@ class EnemyShot implements Actor {
   /**
    * @constructor
    * @param enemy Enemy character that fires the shot
-   * @param fighter Fighter element
+   * @param fighter Where the fighter is now
    * @param onHitFighter Called when the shot hits the fighter
    */
-  constructor (enemy: HTMLElement, fighter: HTMLElement, onHitFighter: () => void) {
+  constructor (enemy: HTMLElement, fighter: () => Rect, onHitFighter: () => void) {
     this.#fighter = fighter
     this.#onHitFighter = onHitFighter
     this.#node = document.createElement('shot-enemy')
@@ -53,11 +63,15 @@ class EnemyShot implements Actor {
     this.#node.style.top = rect.top + (rect.height / 2) - (rect.height / 2) - 2 + 'px'
     this.#node.style.left = rect.left + (rect.width / 2) - (rect.width / 2) - 2 + 'px'
     this.#node.classList.add('is-active')
-    const fighterRect = fighter.getBoundingClientRect()
+    const fighterRect = fighter()
     const nodeRect = this.#node.getBoundingClientRect()
     this.#angle = Math.atan2((fighterRect.top - nodeRect.top), (fighterRect.left - nodeRect.left))
     // An enemy that is no longer on the page has a zero rect, which puts the shot at (-2, -2)
     this.#placed = nodeRect.top !== -2 && nodeRect.left !== -2
+    this.#top = nodeRect.top
+    this.#left = nodeRect.left
+    this.#width = nodeRect.width
+    this.#height = nodeRect.height
   }
 
   /**
@@ -68,17 +82,26 @@ class EnemyShot implements Actor {
   }
 
   /**
+   * Where the shot is now
+   */
+  get rect (): Rect {
+    return { top: this.#top, left: this.#left, right: this.#left + this.#width, bottom: this.#top + this.#height }
+  }
+
+  /**
    * Move one frame
+   * @param frame The current frame
    * @returns False when the shot is hidden, left the screen or hit the fighter
    */
-  update (): boolean {
+  update (frame: Frame): boolean {
     if (!this.#placed || this.#node.classList.contains('is-hide')) {
       return false
     }
-    const rect = this.#node.getBoundingClientRect()
-    this.#node.style.top = rect.top + (Math.sin(this.#angle) * SPEED) + 'px'
-    this.#node.style.left = rect.left + (Math.cos(this.#angle) * SPEED) + 'px'
-    return !this.#hitTest()
+    this.#top += Math.sin(this.#angle) * SPEED
+    this.#left += Math.cos(this.#angle) * SPEED
+    this.#node.style.top = this.#top + 'px'
+    this.#node.style.left = this.#left + 'px'
+    return !this.#hitTest(frame)
   }
 
   /**
@@ -90,14 +113,15 @@ class EnemyShot implements Actor {
 
   /**
    * Hit test
+   * @param frame The current frame
    * @returns True if the shot is finished
    */
-  #hitTest (): boolean {
-    const shot = rectOf(this.#node)
-    if (shot.top < 0 || shot.top > window.innerHeight || shot.left < 0 || shot.left > window.innerWidth) {
+  #hitTest (frame: Frame): boolean {
+    const shot = this.rect
+    if (shot.top < 0 || shot.top > frame.height || shot.left < 0 || shot.left > frame.width) {
       return true
     }
-    if (intersects(shot, rectOf(this.#fighter))) {
+    if (intersects(shot, this.#fighter())) {
       this.#onHitFighter()
       return true
     }

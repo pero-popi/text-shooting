@@ -9,6 +9,11 @@ export type Rect = {
 }
 
 /**
+ * The box of an element that is not displayed
+ */
+export const EMPTY_RECT: Rect = Object.freeze({ top: 0, left: 0, right: 0, bottom: 0 })
+
+/**
  * Convert a DOMRect into a Rect
  * @param rect Bounding client rect
  * @returns Rect

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>テストページ: 長い記事</title>
+  <style>
+    body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px;
+      font-family: sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    pre {
+      padding: 12px;
+      background: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+  <h1>テストページ: 文字の多い長い記事</h1>
+  <p>テキストシューティングの処理の重さを比べるためのページです。拡張機能を起動し、ショット段階 2 で撃ち続けて、左上のフレームレートを比べてください。</p>
+  <main id="article"></main>
+  <script>
+    // Frame rate meter. It lives in a shadow root, so the game never turns
+    // its text into enemies.
+    (() => {
+      const host = document.createElement('bench-fps')
+      host.style.cssText = 'position:fixed;top:8px;left:8px;z-index:2147483647'
+      const root = host.attachShadow({ mode: 'open' })
+      root.innerHTML = '<div style="padding:6px 10px;background:rgba(0,0,0,.75);color:#0f0;font:bold 14px monospace;border-radius:4px"></div>'
+      const view = root.firstElementChild
+      document.documentElement.appendChild(host)
+      let frames = 0
+      let worst = Infinity
+      let last = performance.now()
+      let second = last
+      const tick = (now) => {
+        frames++
+        worst = Math.min(worst, 1000 / Math.max(now - last, 1))
+        last = now
+        if (now - second >= 1000) {
+          const fps = frames * 1000 / (now - second)
+          view.textContent = `FPS ${fps.toFixed(1)}  min ${worst.toFixed(1)}`
+          frames = 0
+          worst = Infinity
+          second = now
+        }
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })()
+
+    // About 60,000 characters of Japanese and English text, generated so the
+    // file stays small
+    ;(() => {
+      const ja = [
+        'Webページのテキストが敵になり、自機を狙って弾を撃ってきます。',
+        '文字の多いページでは、画面内の標的の数が数千になることもあります。',
+        'ショット段階が上がると、一度に撃つ弾の数が増え、当たり判定の回数も増えます。',
+        'スクロールが止まると、新しく画面に入った文字が標的になります。',
+        'アイテムを取ると、ライフやボムが回復したり、ショットが強くなったりします。'
+      ]
+      const en = [
+        'Every character on the page becomes an enemy that fires at your ship.',
+        'Long articles can put thousands of targets on the screen at once.',
+        'At shot level two, each round fires six bullets in different directions.',
+        'Targets are measured again after the page stops scrolling.',
+        'Items bounce around the screen until you pick them up.'
+      ]
+      const article = document.getElementById('article')
+      const parts = []
+      for (let section = 1; section <= 24; section++) {
+        parts.push(`<h2>第 ${section} 章 / Chapter ${section}</h2>`)
+        for (let paragraph = 0; paragraph < 6; paragraph++) {
+          const lines = []
+          for (let i = 0; i < 6; i++) {
+            lines.push(ja[(section + paragraph + i) % ja.length])
+            lines.push(en[(section * 3 + paragraph + i) % en.length])
+          }
+          parts.push(`<p>${lines.join(' ')}</p>`)
+        }
+        if (section % 4 === 0) {
+          parts.push('<pre>function shoot (level) {\n\tconst directions = [1, 2, 5, 6, 7, 8]\n\treturn directions.slice(0, level * 3)\n}</pre>')
+        }
+      }
+      article.innerHTML = parts.join('\n')
+    })()
+  </script>
+</body>
+</html>

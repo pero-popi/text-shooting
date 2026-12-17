@@ -18,5 +18,11 @@ export default [
         injectScript: 'readonly'
       }
     }
+  },
+  {
+    files: ['bench/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node
+    }
   }
 ]

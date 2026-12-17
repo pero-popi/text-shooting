@@ -206,3 +206,48 @@ describe('keeping the text exactly as it was', () => {
     expect(p().innerHTML).toBe('ab<span></span>ab')
   })
 })
+
+describe('the kept target list', () => {
+  /**
+   * What v1.1.0 returned: a search of the page
+   */
+  const searched = () => Array.from(document.querySelectorAll<HTMLElement>('char[data-target="true"]'))
+
+  test('gives the same characters in the same order as searching the page', () => {
+    document.body.innerHTML = '<p>abc<b>def</b></p><p>ghi</p>'
+    const stage = new Stage(document.body, fixedMeasure(visible))
+    stage.setTarget()
+    expect(stage.targets()).toEqual(searched())
+    expect(stage.targets()).toHaveLength(9)
+  })
+
+  test('stays the same as searching after shots and bombs destroy characters', () => {
+    document.body.innerHTML = '<p>abcdefgh</p>'
+    const stage = new Stage(document.body, fixedMeasure(visible))
+    stage.setTarget()
+    const chars = document.querySelectorAll<HTMLElement>('char')
+    for (const index of [1, 4, 6]) {
+      chars[index]!.classList.add('is-hide')
+      chars[index]!.dataset.target = 'false'
+    }
+    expect(stage.targets()).toEqual(searched())
+    expect(stage.targets().map((node) => node.textContent)).toEqual(['a', 'c', 'd', 'f', 'h'])
+  })
+
+  test('drops characters the page has removed, like searching does', () => {
+    document.body.innerHTML = '<p>ab</p><div id="spa">cd</div>'
+    const stage = new Stage(document.body, fixedMeasure(visible))
+    stage.setTarget()
+    document.getElementById('spa')!.remove()
+    expect(stage.targets()).toEqual(searched())
+    expect(stage.targets().map((node) => node.textContent)).toEqual(['a', 'b'])
+  })
+
+  test('is empty after the text is put back', () => {
+    document.body.innerHTML = '<p>ab</p>'
+    const stage = new Stage(document.body, fixedMeasure(visible))
+    stage.setTarget()
+    stage.remove()
+    expect(stage.targets()).toEqual([])
+  })
+})

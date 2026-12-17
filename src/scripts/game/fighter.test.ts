@@ -1,0 +1,91 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import Fighter from './fighter'
+import Sound, { type SoundName } from './sound'
+
+class SilentSound extends Sound {
+  override play (_name: SoundName): void {}
+}
+
+/**
+ * Make the fighter behave like in Chrome: 30 x 30, rotated, so its bounding
+ * box is 42.4px wide and 6.2px off its style position; empty when hidden
+ */
+function chromeLikeLayout () {
+  const reads = vi.fn()
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('is-hide') ? 0 : 30
+  })
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('is-hide') ? 0 : 30
+  })
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    reads()
+    const element = this as HTMLElement
+    if (element.classList.contains('is-hide')) {
+      return new DOMRect(0, 0, 0, 0)
+    }
+    return new DOMRect(parseFloat(element.style.left) - 6.2, parseFloat(element.style.top) - 6.2, 42.4, 42.4)
+  })
+  return reads
+}
+
+const move = (x: number, y: number) => document.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y }))
+
+let fighter: Fighter
+
+beforeEach(() => {
+  fighter = new Fighter(new SilentSound(), { fire: () => {}, bomb: () => {} }, 100, 200)
+})
+
+afterEach(() => {
+  fighter.remove()
+  vi.restoreAllMocks()
+})
+
+describe('Fighter', () => {
+  test('is placed with its center on the mouse, as before', () => {
+    chromeLikeLayout()
+    fighter.start()
+    expect(fighter.node.style.top).toBe('185px')
+    expect(fighter.node.style.left).toBe('85px')
+  })
+
+  test('its box matches getBoundingClientRect while following the mouse', () => {
+    chromeLikeLayout()
+    fighter.start()
+    for (const [x, y] of [[300, 120], [12.5, 640], [799, 1]] as const) {
+      move(x, y)
+      fighter.update()
+      const real = fighter.node.getBoundingClientRect()
+      const rect = fighter.rect
+      expect(rect.left).toBeCloseTo(real.left, 6)
+      expect(rect.top).toBeCloseTo(real.top, 6)
+      expect(rect.right).toBeCloseTo(real.right, 6)
+      expect(rect.bottom).toBeCloseTo(real.bottom, 6)
+    }
+  })
+
+  test('reads the layout only at start, never while following the mouse', () => {
+    const reads = chromeLikeLayout()
+    fighter.start()
+    expect(reads).toHaveBeenCalledTimes(1)
+    reads.mockClear()
+    for (let i = 0; i < 10; i++) {
+      move(i * 10, i * 5)
+      fighter.update()
+      expect(fighter.rect.right).toBeGreaterThan(fighter.rect.left)
+    }
+    expect(reads).not.toHaveBeenCalled()
+  })
+
+  test('when hidden, it has no size and an empty box, as in the DOM', () => {
+    chromeLikeLayout()
+    fighter.start()
+    document.dispatchEvent(new MouseEvent('mouseout'))
+    fighter.update()
+    expect(fighter.size).toEqual({ width: 0, height: 0 })
+    expect(fighter.rect).toEqual({ left: 0, top: 0, right: 0, bottom: 0 })
+    // Like v1.1.0, a hidden fighter is placed without the size offset
+    expect(fighter.node.style.top).toBe('200px')
+  })
+})

@@ -2,12 +2,13 @@ import ControlBar from './control-bar'
 import EnemyAttack from './enemy-attack'
 import EnemyShot from './enemy-shot'
 import Fighter from './fighter'
-import FighterShot, { SHOT_PATTERNS } from './fighter-shot'
+import FighterShot, { SHOT_PATTERNS, ShotMetrics } from './fighter-shot'
 import Item from './item'
 import GameLoop from './loop'
 import Scheduler from './scheduler'
 import Sound from './sound'
 import Stage, { type Measure } from './stage'
+import TargetSnapshot from './target-snapshot'
 import {
   chooseItem,
   createInitialState,
@@ -98,6 +99,23 @@ class Game {
   #fighter: Fighter | undefined
 
   /**
+   * Where the targets are, shared by the fighter's shots until the page
+   * scrolls, resizes or the targets are updated. Undefined when it must be
+   * measured again at the next shot.
+   */
+  #snapshot: TargetSnapshot | undefined
+
+  /**
+   * Number of snapshots taken (for tests)
+   */
+  #snapshots = 0
+
+  /**
+   * Measurements shared by every fighter shot of the current game
+   */
+  #shotMetrics = new ShotMetrics()
+
+  /**
    * Enemy attacks of the current game
    */
   #attack: EnemyAttack | undefined
@@ -157,6 +175,13 @@ class Game {
   }
 
   /**
+   * Number of times the targets' positions were measured for shots
+   */
+  get snapshotsTaken (): number {
+    return this.#snapshots
+  }
+
+  /**
    * Number of timers, frames, listeners and moving things still active
    */
   get activeTasks (): number {
@@ -176,6 +201,15 @@ class Game {
     this.#state = next
     this.#stage.create()
     this.#stage.setTarget()
+    this.#snapshot = undefined
+    // Characters move when the page or any part of it scrolls, or when the
+    // window is resized: measure them again at the next shot
+    this.#session.addEventListener(document, 'scroll', () => {
+      this.#snapshot = undefined
+    }, { capture: true, passive: true })
+    this.#session.addEventListener(window, 'resize', () => {
+      this.#snapshot = undefined
+    })
     this.#bar.render(this.#state)
     const fighter = new Fighter(this.#sound, {
       fire: () => this.#fire(),
@@ -190,7 +224,7 @@ class Game {
       targets: () => this.#stage.targets(),
       random: this.#random,
       fire: (enemy) => {
-        this.#loop.add(new EnemyShot(enemy, fighter.node, () => this.#hit()))
+        this.#loop.add(new EnemyShot(enemy, () => fighter.rect, () => this.#hit()))
       }
     })
     this.#attack.start()
@@ -222,6 +256,7 @@ class Game {
   refreshTargets (): void {
     if (this.#state.phase !== 'idle') {
       this.#stage.setTarget()
+      this.#snapshot = undefined
     }
   }
 
@@ -257,6 +292,7 @@ class Game {
     this.#session.clear()
     this.#gameOverText?.remove()
     this.#gameOverText = undefined
+    this.#snapshot = undefined
     document.body.classList.remove('is-active', 'is-bomber')
   }
 
@@ -268,11 +304,21 @@ class Game {
     if (!fighter) {
       return
     }
-    const targets = this.#stage.targets()
+    const targets = this.#snapshot ?? this.#takeSnapshot()
     const directions = SHOT_PATTERNS[this.#state.shotLevel] ?? []
     // Like v1.0.0, every shot of a round is created before any of them moves
-    const shots = directions.map((direction) => new FighterShot(fighter.node, direction, targets, () => this.#destroy()))
+    const shots = directions.map((direction) => new FighterShot(fighter, direction, targets, this.#shotMetrics, () => this.#destroy()))
     shots.forEach((shot) => this.#loop.add(shot))
+  }
+
+  /**
+   * Measure where the targets are now
+   * @returns Snapshot
+   */
+  #takeSnapshot (): TargetSnapshot {
+    this.#snapshots++
+    this.#snapshot = new TargetSnapshot(this.#stage.targets())
+    return this.#snapshot
   }
 
   /**
@@ -282,8 +328,9 @@ class Game {
     const { state, spawnItem } = destroyEnemy(this.#state)
     this.#state = state
     this.#bar.render(state)
-    if (spawnItem && this.#fighter) {
-      this.#loop.add(new Item(chooseItem(this.#random()), this.#fighter.node, (kind) => {
+    const fighter = this.#fighter
+    if (spawnItem && fighter) {
+      this.#loop.add(new Item(chooseItem(this.#random()), () => fighter.rect, (kind) => {
         this.#sound.play('item')
         this.#state = pickItem(this.#state, kind)
         this.#bar.render(this.#state)

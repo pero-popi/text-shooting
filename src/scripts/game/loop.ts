@@ -1,14 +1,32 @@
 import type Scheduler from './scheduler'
 
 /**
+ * What every actor needs to know about the current frame. Read once at the
+ * start of the frame, so actors never read the page's layout themselves.
+ */
+export type Frame = {
+  /** Viewport width (window.innerWidth) */
+  width: number
+  /** Viewport height (window.innerHeight) */
+  height: number
+}
+
+/**
+ * Reads the current viewport size
+ * @returns Frame
+ */
+const readViewport = (): Frame => ({ width: window.innerWidth, height: window.innerHeight })
+
+/**
  * Something the game loop moves every frame
  */
 export interface Actor {
   /**
    * Move one frame
+   * @param frame The current frame
    * @returns False when the actor is finished and should be removed
    */
-  update (): boolean
+  update (frame: Frame): boolean
   /**
    * Remove the actor's element from the page
    */
@@ -37,11 +55,18 @@ class GameLoop {
   #running = false
 
   /**
+   * Reads the current viewport size
+   */
+  #viewport: () => Frame
+
+  /**
    * @constructor
    * @param scheduler Scheduler that owns the animation frames
+   * @param viewport Reads the current viewport size (tests replace it)
    */
-  constructor (scheduler: Scheduler) {
+  constructor (scheduler: Scheduler, viewport: () => Frame = readViewport) {
     this.#scheduler = scheduler
+    this.#viewport = viewport
   }
 
   /**
@@ -57,7 +82,7 @@ class GameLoop {
    * @param actor Actor
    */
   add (actor: Actor): void {
-    if (actor.update()) {
+    if (actor.update(this.#viewport())) {
       this.#actors.push(actor)
     } else {
       actor.remove()
@@ -94,8 +119,9 @@ class GameLoop {
     // Actors added during this frame wait until the next frame
     const actors = this.#actors.slice()
     const finished = new Set<Actor>()
+    const frame = this.#viewport()
     for (const actor of actors) {
-      if (!actor.update()) {
+      if (!actor.update(frame)) {
         finished.add(actor)
       }
     }

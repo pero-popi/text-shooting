@@ -73,6 +73,11 @@ class Stage {
   #measure: Measure
 
   /**
+   * Characters marked as targets by the last setTarget, in page order
+   */
+  #targets: HTMLElement[] = []
+
+  /**
    * The text node each <wrap> was made from
    */
   #originals = new WeakMap<Element, Text>()
@@ -103,6 +108,7 @@ class Stage {
     this.#root.querySelectorAll('wrap').forEach((wrap) => {
       wrap.replaceWith(this.#originals.get(wrap) ?? document.createTextNode(wrap.textContent))
     })
+    this.#targets = []
   }
 
   /**
@@ -112,15 +118,18 @@ class Stage {
   setTarget (): void {
     this.#splitNodes(this.#root.childNodes)
     const viewportHeight = this.#measure.viewportHeight()
+    const targets: HTMLElement[] = []
     this.#root.querySelectorAll<HTMLElement>('char').forEach((node) => {
       const box = this.#measure.char(node)
       if ((box.top >= 0 && box.bottom <= viewportHeight) && box.width !== 0 &&
       box.height !== 0 && !node.classList.contains('is-hide')) {
         node.dataset.target = 'true'
+        targets.push(node)
       } else {
         node.dataset.target = 'false'
       }
     })
+    this.#targets = targets
   }
 
   /**
@@ -128,7 +137,11 @@ class Stage {
    * @returns Target characters
    */
   targets (): HTMLElement[] {
-    return Array.from(this.#root.querySelectorAll<HTMLElement>('char[data-target="true"]'))
+    // The same characters, in the same order, as querySelectorAll of
+    // char[data-target="true"] would give, without searching the page:
+    // destroyed characters are marked data-target="false", and characters
+    // the page has removed are no longer connected
+    return this.#targets.filter((node) => node.dataset.target === 'true' && node.isConnected)
   }
 
   /**

@@ -1,5 +1,6 @@
-import type { Actor } from './loop'
-import { intersects, rectOf, type Rect } from './rect'
+import type { Actor, Frame } from './loop'
+import type { Rect } from './rect'
+import type TargetSnapshot from './target-snapshot'
 
 /**
  * Directions a fighter shot can fly in
@@ -18,9 +19,23 @@ export const SHOT_PATTERNS: Record<number, readonly ShotDirection[]> = {
 }
 
 /**
- * A target and where it was when the shot was fired
+ * What a shot needs to know about the fighter that fires it
  */
-type TargetRect = Rect & { node: HTMLElement }
+export type ShotOrigin = {
+  node: HTMLElement
+  size: { width: number, height: number }
+}
+
+/**
+ * Measurements shared by every shot of a game. CSS fixes them, so they are
+ * read from the first shot only and never again.
+ */
+export class ShotMetrics {
+  /** clientWidth / clientHeight of a shot before it is shown */
+  size: { width: number, height: number } | undefined
+  /** Where a shown shot's bounding box sits relative to its style position */
+  box: { dx: number, dy: number, width: number, height: number } | undefined
+}
 
 /**
  * Movement speed in pixels per frame
@@ -28,8 +43,10 @@ type TargetRect = Rect & { node: HTMLElement }
 const SPEED = 5
 
 /**
- * A shot fired by the fighter. It is checked against the targets'
- * positions at the moment it was fired.
+ * A shot fired by the fighter. It is checked against the targets' positions
+ * at the moment it was fired (the snapshot it was given). Its own position
+ * is computed from where it started and how far it has moved, so it never
+ * reads the page's layout while it moves.
  * @public
  */
 class FighterShot implements Actor {
@@ -46,7 +63,12 @@ class FighterShot implements Actor {
   /**
    * Targets and where they were when the shot was fired
    */
-  #targets: TargetRect[]
+  #targets: TargetSnapshot
+
+  /**
+   * Bounding box at the start, before moving
+   */
+  #start: Rect
 
   /**
    * Distance travelled
@@ -60,31 +82,39 @@ class FighterShot implements Actor {
 
   /**
    * @constructor
-   * @param fighter Fighter element the shot is fired from
+   * @param fighter Fighter the shot is fired from
    * @param direction Direction
-   * @param targets Current targets
+   * @param targets Targets and where they are now
+   * @param metrics Measurements shared by every shot of the game
    * @param onDestroy Called when the shot destroys an enemy
    */
-  constructor (fighter: HTMLElement, direction: ShotDirection, targets: HTMLElement[], onDestroy: (enemy: HTMLElement) => void) {
+  constructor (fighter: ShotOrigin, direction: ShotDirection, targets: TargetSnapshot, metrics: ShotMetrics, onDestroy: (enemy: HTMLElement) => void) {
     this.#direction = direction
+    this.#targets = targets
     this.#onDestroy = onDestroy
     this.#node = document.createElement('shot-fighter')
     this.#node.innerHTML = '●'
     document.body.appendChild(this.#node)
-    this.#targets = targets.map((node) => ({ node, ...rectOf(node) }))
-    this.#node.style.top = parseInt(fighter.style.top) + (fighter.clientHeight / 2) - (this.#node.clientHeight / 2) - 6 + 'px'
-    this.#node.style.left = parseInt(fighter.style.left) + (fighter.clientWidth / 2) - (this.#node.clientWidth / 2) - 6 + 'px'
+    // Like v1.1.0, the shot's size is read before it is shown
+    const size = metrics.size ??= { width: this.#node.clientWidth, height: this.#node.clientHeight }
+    const top = parseInt(fighter.node.style.top) + (fighter.size.height / 2) - (size.height / 2) - 6
+    const left = parseInt(fighter.node.style.left) + (fighter.size.width / 2) - (size.width / 2) - 6
+    this.#node.style.top = top + 'px'
+    this.#node.style.left = left + 'px'
     this.#node.classList.add('is-active')
+    const box = metrics.box ??= FighterShot.#measureBox(this.#node, top, left)
+    this.#start = { left: left + box.dx, top: top + box.dy, right: left + box.dx + box.width, bottom: top + box.dy + box.height }
   }
 
   /**
    * Move one frame
+   * @param frame The current frame
    * @returns False when the shot left the screen or hit an enemy
    */
-  update (): boolean {
+  update (frame: Frame): boolean {
     this.#position += SPEED
     this.#node.style.transform = this.#transform()
-    return !this.#hitTest()
+    return !this.#hitTest(frame)
   }
 
   /**
@@ -92,6 +122,25 @@ class FighterShot implements Actor {
    */
   remove (): void {
     this.#node.remove()
+  }
+
+  /**
+   * Movement from the start, as the transform moves the element
+   * @returns Offset in x and y
+   */
+  #offset (): { x: number, y: number } {
+    const p = this.#position
+    const q = p / 4
+    switch (this.#direction) {
+      case 1: return { x: 0, y: -p }
+      case 2: return { x: 0, y: p }
+      case 3: return { x: -p, y: 0 }
+      case 4: return { x: p, y: 0 }
+      case 5: return { x: -q, y: -p }
+      case 6: return { x: q, y: -p }
+      case 7: return { x: -q, y: p }
+      case 8: return { x: q, y: p }
+    }
   }
 
   /**
@@ -114,11 +163,21 @@ class FighterShot implements Actor {
   }
 
   /**
+   * Where the shot is now, as getBoundingClientRect would give it
+   * @returns Rect
+   */
+  get rect (): Rect {
+    const { x, y } = this.#offset()
+    return { left: this.#start.left + x, top: this.#start.top + y, right: this.#start.right + x, bottom: this.#start.bottom + y }
+  }
+
+  /**
    * Whether the shot has left the screen in its direction of travel
    * @param shot Rect of the shot
+   * @param frame The current frame
    * @returns True if it has left the screen
    */
-  #isOffScreen (shot: Rect): boolean {
+  #isOffScreen (shot: Rect, frame: Frame): boolean {
     switch (this.#direction) {
       case 1:
       case 5:
@@ -127,35 +186,45 @@ class FighterShot implements Actor {
       case 2:
       case 7:
       case 8:
-        return shot.top > window.innerHeight
+        return shot.top > frame.height
       case 3:
         return shot.left < 0
       case 4:
-        return shot.left > window.innerWidth
+        return shot.left > frame.width
     }
   }
 
   /**
    * Hit test
+   * @param frame The current frame
    * @returns True if the shot is finished
    */
-  #hitTest (): boolean {
-    const shot = rectOf(this.#node)
-    if (this.#isOffScreen(shot)) {
+  #hitTest (frame: Frame): boolean {
+    const shot = this.rect
+    if (this.#isOffScreen(shot, frame)) {
       return true
     }
-    for (const enemy of this.#targets) {
-      if (enemy.node.classList.contains('is-hide')) {
-        continue
-      }
-      if (intersects(shot, enemy)) {
-        enemy.node.classList.add('is-hide')
-        enemy.node.dataset.target = 'false'
-        this.#onDestroy(enemy.node)
-        return true
-      }
+    const enemy = this.#targets.hit(shot)
+    if (!enemy) {
+      return false
     }
-    return false
+    enemy.classList.add('is-hide')
+    enemy.dataset.target = 'false'
+    this.#onDestroy(enemy)
+    return true
+  }
+
+  /**
+   * Measure where a shown shot's bounding box sits relative to its style
+   * position (read once per game)
+   * @param node Shot element
+   * @param top Style top
+   * @param left Style left
+   * @returns Offset and size of the box
+   */
+  static #measureBox (node: HTMLElement, top: number, left: number): { dx: number, dy: number, width: number, height: number } {
+    const rect = node.getBoundingClientRect()
+    return { dx: rect.left - left, dy: rect.top - top, width: rect.width, height: rect.height }
   }
 }
 

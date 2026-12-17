@@ -479,3 +479,111 @@ describe('the mouse over the control bar', () => {
     expect(game.state.phase).toBe('idle')
   })
 })
+
+describe('measuring the targets for shots', () => {
+  /**
+   * Hold Z long enough for the given number of fire rounds
+   */
+  const fireRounds = (rounds: number) => {
+    key('keydown', 'KeyZ')
+    vi.advanceTimersByTime(100 * rounds - 50)
+    key('keyup', 'KeyZ')
+  }
+
+  test('fire rounds share one measurement while nothing moves', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(5)
+    expect(sound.played.filter((name) => name === 'shot')).toHaveLength(5)
+    expect(game.snapshotsTaken).toBe(1)
+  })
+
+  test('the page scrolling makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    document.dispatchEvent(new Event('scroll'))
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('a part of the page scrolling makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    document.querySelector('p')!.dispatchEvent(new Event('scroll'))
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('resizing the window makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    window.dispatchEvent(new Event('resize'))
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('updating the targets makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    game.refreshTargets()
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('a new game measures again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    game.reset()
+    game.start()
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('after scrolling, shots hit the characters where they are now', () => {
+    const game = createGame(1)
+    game.start()
+    // The character is off the shot's path at first
+    layout.char = FAR_AWAY
+    fireRounds(1)
+    advance(2000)
+    expect(document.querySelector('char')!.classList.contains('is-hide')).toBe(false)
+    // It scrolls into the shot's path
+    layout.char = [100, 100, 10]
+    document.dispatchEvent(new Event('scroll'))
+    fireRounds(1)
+    advance(2000)
+    expect(document.querySelector('char')!.classList.contains('is-hide')).toBe(true)
+  })
+})
+
+describe('reading the layout', () => {
+  test('holding Z on a long page reads each character once, and moving things never', () => {
+    const reads: Record<string, number> = {}
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const tag = this.tagName.toLowerCase()
+      reads[tag] = (reads[tag] ?? 0) + 1
+      const [left, top, size] = layout[tag] ?? [0, 0, 0]
+      return new DOMRect(left, top, size, size)
+    })
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    advance(2000)
+    key('keyup', 'KeyZ')
+    expect(sound.played.filter((name) => name === 'shot').length).toBeGreaterThanOrEqual(19)
+    // One measurement of the 300 targets. Besides that, each enemy attack
+    // (every 300ms) reads its character once to warn, and once more when it
+    // fires. v1.1.0 read all 300 for every shot: 3 shots x 20 rounds x 300.
+    const attacks = Math.ceil(2000 / 300) + 1
+    expect(reads.char).toBeGreaterThanOrEqual(300)
+    expect(reads.char).toBeLessThanOrEqual(300 + 2 * attacks)
+    // The fighter and its shots are measured once per game
+    expect(reads.fighter).toBe(1)
+    expect(reads['shot-fighter']).toBe(1)
+  })
+})
