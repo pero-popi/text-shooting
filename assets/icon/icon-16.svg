@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- A at 16px: thicker shapes and no shot, so it still reads when small. -->
+  <rect width="128" height="128" rx="24" fill="#0B1B2B"/>
+  <path d="M24 18h80v24H76v34H52V42H24z" fill="#F2A541"/>
+  <path d="M64 84 98 118H30z" fill="#FFFFFF"/>
+</svg>

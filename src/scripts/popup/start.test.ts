@@ -76,7 +76,7 @@ describe('setupPopup', () => {
     expect(message.hidden).toBe(true)
   })
 
-  test('on a page that does not allow scripts, the popup stays open and says so', async () => {
+  test('on a page that does not allow scripts, the popup stays open, says so and the button cannot be pressed', async () => {
     const { button, message } = popup()
     const close = vi.fn()
     setupPopup(document, injector({
@@ -89,7 +89,7 @@ describe('setupPopup', () => {
     expect(close).not.toHaveBeenCalled()
     expect(message.hidden).toBe(false)
     expect(message.textContent).toBe('このページでは遊べません')
-    expect(button.disabled).toBe(false)
+    expect(button.disabled).toBe(true)
   })
 
   test('in English, it says so in English', async () => {
@@ -106,7 +106,7 @@ describe('setupPopup', () => {
     expect(close).not.toHaveBeenCalled()
     expect(message.hidden).toBe(false)
     expect(message.textContent).toBe("You can't play on this page")
-    expect(button.disabled).toBe(false)
+    expect(button.disabled).toBe(true)
   })
 })
 

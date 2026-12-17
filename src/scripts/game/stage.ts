@@ -1,3 +1,4 @@
+import { CENTER_SCREEN_TAG } from './center-screen'
 import { CONTROL_BAR_TAG } from './control-bar'
 
 /**
@@ -49,7 +50,7 @@ const EXCLUDED_ELEMENTS = [
 /**
  * The game's own elements, which are skipped when splitting
  */
-const GAME_ELEMENTS = ['point', 'bomber', 'wrap', 'char', 'item', 'start', 'reset', 'start-text', CONTROL_BAR_TAG]
+const GAME_ELEMENTS = ['point', 'bomber', 'wrap', 'char', 'item', 'start', 'reset', CONTROL_BAR_TAG, CENTER_SCREEN_TAG]
 
 /**
  * Splits text into the characters a reader sees (grapheme clusters), so

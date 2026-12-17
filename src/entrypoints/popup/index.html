@@ -3,139 +3,308 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <style>
+    /* Same values as src/scripts/game/theme.css (checked by a test) */
+    :root {
+      --ts-ink: #1f2933;
+      --ts-sub: #52606d;
+      --ts-line: #cbd2d9;
+      --ts-accent: #0a6fb0;
+      --ts-accent-soft: #e3f1fa;
+      --ts-danger: #d64545;
+      --ts-night: #0b1b2b;
+      --ts-gold: #f2a541;
+      --ts-font: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+    }
     body {
-      width: 215px;
-      padding: 0 0 2px 7px;
+      width: 340px;
+      margin: 0;
+      color: var(--ts-ink);
+      font-family: var(--ts-font);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #e1e4e8;
+    }
+    header img {
+      width: 36px;
+      height: 36px;
     }
     h1 {
-      font-size: 14px;
-      margin-bottom: 5px;
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+    .tagline {
+      color: var(--ts-sub);
+      font-size: 11px;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 18px 0;
+    }
+    section.play {
+      padding-top: 16px;
+    }
+    #start {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 48px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--ts-accent);
+      color: #fff;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    #start:hover:not(:disabled) {
+      background: #08598d;
+    }
+    #start:focus-visible {
+      outline: 3px solid var(--ts-gold);
+      outline-offset: 2px;
+    }
+    #start:disabled {
+      background: #e1e4e8;
+      color: var(--ts-sub);
+      cursor: default;
+    }
+    #start kbd {
+      padding: 1px 6px;
+      border: 1px solid rgb(255 255 255 / 60%);
+      border-radius: 5px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    #start:disabled kbd {
+      display: none;
+    }
+    #message {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fdecec;
+      color: #9b1c1c;
+    }
+    #message[hidden] {
+      display: none;
+    }
+    p {
+      margin: 0;
+    }
+    .note {
+      color: var(--ts-sub);
+      font-size: 11px;
     }
     h2 {
+      margin: 0;
+      color: var(--ts-sub);
       font-size: 12px;
-      margin-bottom: 5px;
+      letter-spacing: 0.04em;
     }
     h2 .sub {
-      font-size: 9px;
-      font-weight: normal;
+      font-weight: 400;
     }
-    dl {
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      background: #f4f5f7;
+      text-align: center;
+    }
+    .card strong {
+      font-size: 12px;
+    }
+    .card span {
+      color: #3e4c59;
+      font-size: 11px;
+    }
+    .card svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--ts-ink);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+    kbd {
+      padding: 1px 7px;
+      border: 1px solid var(--ts-line);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
       display: flex;
       align-items: baseline;
-      flex-wrap: wrap;
+      gap: 10px;
+    }
+    li > .icon {
+      flex: 0 0 22px;
+      text-align: center;
+    }
+    details {
+      margin-top: 14px;
+      padding: 12px 18px 14px;
+      border-top: 1px solid #e1e4e8;
+    }
+    summary {
+      color: #3e4c59;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    details h2 {
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 6px 10px;
       margin: 0;
-      padding: 0;
-      padding-left: 3px;
     }
     dt {
-      width: 50px;
-      display: block;
-      margin: 0;
-      padding: 0;
-      font-size: 12px;
-      margin-bottom: 5px;
-      margin-right: 10px;
+      color: var(--ts-sub);
+      font-weight: 700;
       text-align: right;
     }
     dd {
-      width: calc(100% - 60px);
-      display: block;
       margin: 0;
-      padding: 0;
-      font-size: 12px;
-      margin-bottom: 5px;
     }
     dd .sub {
-      font-size: 9px;
+      color: var(--ts-sub);
+      font-size: 11px;
     }
-    label {
+    .notes {
       display: flex;
-      align-items: center;
-    }
-    img {
-      width: 150px;
-      height: auto;
-      margin-bottom: 5px;
-      padding-left: 3px;
-    }
-    #start {
-      width: calc(100% - 7px);
-      margin-bottom: 8px;
-      padding: 6px 0;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    #message {
-      margin: 0 0 8px;
-      color: #F00;
-      font-size: 12px;
-    }
-    p {
-      margin: 0 0 4px;
-      font-size: 12px;
-    }
-    .note {
-      font-size: 10px;
-      color: #555;
+      flex-direction: column;
+      gap: 4px;
+      color: #3e4c59;
     }
   </style>
 </head>
 <body>
-  <h1 data-i18n="extName"></h1>
-  <button id="start" type="button" autofocus data-i18n="start"></button>
-  <p id="message" hidden></p>
-  <h2 data-i18n="howToStart"></h2>
-  <p data-i18n="howToStartText"></p>
-  <p class="note" data-i18n="shortcutNote"></p>
-  <h2 data-i18n="controlBar"></h2>
-  <dl>
-    <dt data-i18n="start"></dt>
-    <dd data-i18n="startText"></dd>
-    <dt data-i18n="reset"></dt>
-    <dd data-i18n="resetText"></dd>
-    <dt data-i18n="end"></dt>
-    <dd data-i18n="endText"></dd>
-    <dt>🔇/🔊</dt>
-    <dd><span data-i18n="soundText"></span><br><span class="sub" data-i18n="soundNote"></span></dd>
-    <dt>✈️</dt>
-    <dd><span data-i18n="fighterText"></span><br><span class="sub" data-i18n="fighterNote"></span></dd>
-  </dl>
-  <h2 data-i18n="controls"></h2>
-  <dl>
-    <dt data-i18n="move"></dt>
-    <dd data-i18n="moveText"></dd>
-    <dt data-i18n="shot"></dt>
-    <dd><span data-i18n="shotText"></span><br><span class="sub" data-i18n="shotNote"></span></dd>
-    <dt data-i18n="bomb"></dt>
-    <dd><span data-i18n="bombText"></span><br><span class="sub" data-i18n="bombNote"></span></dd>
-  </dl>
-  <h2><span data-i18n="items"></span> <span class="sub" data-i18n="itemsNote"></span></h2>
-  <dl>
-    <dt>🏥</dt>
-    <dd data-i18n="lifeItemText"></dd>
-    <dt>💥</dt>
-    <dd data-i18n="bombItemText"></dd>
-    <dt>🆙</dt>
-    <dd><span data-i18n="powerItemText"></span><br><span class="sub" data-i18n="powerItemNote"></span></dd>
-  </dl>
-  <h2 data-i18n="status"></h2>
-  <dl>
-    <dt>SCORE</dt>
-    <dd data-i18n="scoreText"></dd>
-    <dt style="font-size: 14px; color: #008CD6; transform: translateY(-4px);">▃</dt>
-    <dd><span data-i18n="lifeText"></span><br><span class="sub" data-i18n="lifeNote"></span></dd>
-    <dt style="font-size: 14px;">💥</dt>
-    <dd data-i18n="bombsText"></dd>
-  </dl>
-  <h2 data-i18n="notes"></h2>
-  <p data-i18n="noteKeys"></p>
-  <p data-i18n="noteHit"></p>
-  <p data-i18n="noteScroll"></p>
-  <p data-i18n="noteIframe"></p>
-  <p data-i18n="noteHide"></p>
-  <p data-i18n="noteReload"></p>
+  <header>
+    <img src="/icon/48.png" alt="">
+    <div>
+      <h1 data-i18n="extName"></h1>
+      <div class="tagline" data-i18n="popupTagline"></div>
+    </div>
+  </header>
+
+  <section class="play">
+    <button id="start" type="button" autofocus><span data-i18n="playHere"></span><kbd>Enter</kbd></button>
+    <p id="message" hidden></p>
+    <p class="note"><span data-i18n="howToStartText"></span> <span data-i18n="shortcutNote"></span></p>
+  </section>
+
+  <section>
+    <h2 data-i18n="controls"></h2>
+    <div class="cards">
+      <div class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"></rect><path d="M12 7v4"></path></svg>
+        <strong data-i18n="move"></strong>
+        <span data-i18n="moveText"></span>
+      </div>
+      <div class="card">
+        <kbd>Z</kbd>
+        <strong data-i18n="shot"></strong>
+        <span data-i18n="shotCard"></span>
+      </div>
+      <div class="card">
+        <kbd>X</kbd>
+        <strong data-i18n="bomb"></strong>
+        <span data-i18n="bombCard"></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span data-i18n="items"></span> <span class="sub">― <span data-i18n="itemsNote"></span></span></h2>
+    <ul>
+      <li><span class="icon">❤️</span><span data-i18n="lifeItemText"></span></li>
+      <li><span class="icon">💥</span><span data-i18n="bombItemText"></span></li>
+      <li><span class="icon">⚡</span><span><span data-i18n="powerItemText"></span> <span class="note" data-i18n="powerItemNote"></span></span></li>
+    </ul>
+  </section>
+
+  <details>
+    <summary data-i18n="moreInfo"></summary>
+
+    <h2 data-i18n="controls"></h2>
+    <dl>
+      <dt data-i18n="shot"></dt>
+      <dd><span data-i18n="shotText"></span><br><span class="sub" data-i18n="shotNote"></span></dd>
+      <dt data-i18n="bomb"></dt>
+      <dd><span data-i18n="bombText"></span><br><span class="sub" data-i18n="bombNote"></span></dd>
+    </dl>
+
+    <h2 data-i18n="controlBar"></h2>
+    <dl>
+      <dt data-i18n="reset"></dt>
+      <dd data-i18n="resetText"></dd>
+      <dt data-i18n="end"></dt>
+      <dd data-i18n="endText"></dd>
+      <dt data-i18n="sound"></dt>
+      <dd><span data-i18n="soundText"></span><br><span class="sub" data-i18n="soundNote"></span></dd>
+      <dt data-i18n="fighter"></dt>
+      <dd><span data-i18n="fighterText"></span><br><span class="sub" data-i18n="fighterNote"></span></dd>
+    </dl>
+
+    <h2 data-i18n="status"></h2>
+    <dl>
+      <dt>SCORE</dt>
+      <dd data-i18n="scoreText"></dd>
+      <dt data-i18n="life"></dt>
+      <dd><span data-i18n="lifeText"></span><br><span class="sub" data-i18n="lifeNote"></span></dd>
+      <dt data-i18n="bombs"></dt>
+      <dd data-i18n="bombsText"></dd>
+    </dl>
+
+    <h2 data-i18n="notes"></h2>
+    <div class="notes">
+      <p data-i18n="noteKeys"></p>
+      <p data-i18n="noteHit"></p>
+      <p data-i18n="noteScroll"></p>
+      <p data-i18n="noteIframe"></p>
+      <p data-i18n="noteHide"></p>
+      <p data-i18n="noteReload"></p>
+    </div>
+  </details>
   <script type="module" src="./main.ts"></script>
 </body>
 </html>

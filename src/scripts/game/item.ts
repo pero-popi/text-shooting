@@ -7,8 +7,8 @@ import type { ItemKind } from './state'
  */
 const ICONS: Record<ItemKind, string> = {
   bomb: '💥',
-  life: '🏥',
-  power: '🆙'
+  life: '❤️',
+  power: '⚡'
 }
 
 /**

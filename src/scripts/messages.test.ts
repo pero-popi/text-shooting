@@ -22,9 +22,11 @@ function sources (dir = SRC): string[] {
 const code = [...sources(), resolve(SRC, '../wxt.config.ts')].map((path) => readFileSync(path, 'utf8')).join('\n')
 
 /**
- * Keys the code uses: t('key'), data-i18n="key" and __MSG_key__
+ * Keys the code uses: t('key'), data-i18n="key", __MSG_key__ and the
+ * fighters' nameKey: 'key'
  */
 const used = new Set([
+  ...Array.from(code.matchAll(/\bnameKey: '(\w+)'/g), (match) => match[1]!),
   ...Array.from(code.matchAll(/\bt\('(\w+)'\)/g), (match) => match[1]!),
   ...Array.from(code.matchAll(/data-i18n="(\w+)"/g), (match) => match[1]!),
   ...Array.from(code.matchAll(/__MSG_(\w+)__/g), (match) => match[1]!)

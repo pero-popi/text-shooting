@@ -1,3 +1,4 @@
+import CenterScreen from './center-screen'
 import ControlBar from './control-bar'
 import EnemyAttack from './enemy-attack'
 import EnemyShot from './enemy-shot'
@@ -52,7 +53,8 @@ export type GameOptions = {
   soundEnabled?: Promise<boolean>
   /**
    * The saved fighter: undefined if the player has never chosen one, which
-   * opens the list of emoji. Ignored if the player has chosen one first.
+   * shows the list of emoji on the start screen. Ignored if the player has
+   * chosen one first.
    */
   fighter?: Promise<FighterId | undefined>
 }
@@ -89,6 +91,11 @@ class Game {
    * Control bar
    */
   #bar = new ControlBar()
+
+  /**
+   * Start screen and game over panel in the middle of the screen
+   */
+  #center = new CenterScreen()
 
   /**
    * Stage
@@ -133,11 +140,6 @@ class Game {
   #attack: EnemyAttack | undefined
 
   /**
-   * GAME OVER text
-   */
-  #gameOverText: HTMLElement | undefined
-
-  /**
    * Called after a game starts
    */
   #onStart: () => void
@@ -176,6 +178,11 @@ class Game {
    */
   #fighterChosen = false
 
+  /**
+   * Whether the start screen offers the list of emoji (never chosen yet)
+   */
+  #offerFighters = false
+
   constructor (options: GameOptions = {}) {
     this.#stage = new Stage(options.root, options.measure)
     this.#sound = options.sound ?? new Sound()
@@ -184,10 +191,13 @@ class Game {
     this.#onEnd = options.onEnd ?? (() => {})
     this.#bar.render(this.#state)
     this.#bar.create()
+    this.#center.create()
+    this.#center.showStart(false)
     this.page.addEventListener(document, 'mousemove', (event) => {
       this.#mouse = { x: event.clientX, y: event.clientY }
     })
-    this.page.addEventListener(this.#bar.startButton, 'click', () => this.start())
+    this.page.addEventListener(this.#center.startButton, 'click', () => this.start())
+    this.page.addEventListener(this.#center.againButton, 'click', () => this.reset())
     this.page.addEventListener(this.#bar.resetButton, 'click', () => this.reset())
     this.page.addEventListener(this.#bar.endButton, 'click', () => this.end())
     this.page.addEventListener(this.#bar.soundButton, 'click', () => this.toggleSound())
@@ -198,22 +208,26 @@ class Game {
         this.#bar.openPicker()
       }
     })
-    this.#bar.pickerButtons.forEach((button) => {
+    for (const button of [...this.#bar.pickerButtons, ...this.#center.pickerButtons]) {
       this.page.addEventListener(button, 'click', () => this.chooseFighter(button.dataset.fighter as FighterId))
-    })
-    this.#bar.renderFighter(this.#fighterId)
+    }
+    this.#renderFighter()
     options.fighter?.then((saved) => {
       // The player's own choice, or the end of the game, wins over a late setting
       if (this.#fighterChosen || this.#disposed) {
         return
       }
       if (saved === undefined) {
-        // Never chosen: offer the list once, until the player picks one
-        this.#bar.openPicker()
+        // Never chosen: offer the list on the start screen until the player
+        // picks one
+        this.#offerFighters = true
+        if (this.#center.mode === 'start') {
+          this.#center.setChoosing(true)
+        }
         return
       }
       this.#fighterId = saved
-      this.#bar.renderFighter(saved)
+      this.#renderFighter()
       this.#fighter?.setSkin(fighterSkin(saved))
     }).catch(() => {})
     this.#bar.renderSound(this.#sound.enabled)
@@ -241,11 +255,22 @@ class Game {
    */
   chooseFighter (id: FighterId): void {
     this.#fighterChosen = true
+    this.#offerFighters = false
     this.#fighterId = id
-    this.#bar.renderFighter(id)
+    this.#renderFighter()
+    // The start screen keeps its list until the game starts, so the player
+    // can still change their mind; the bar's list closes
     this.#bar.closePicker()
     this.#fighter?.setSkin(fighterSkin(id))
     saveFighter(id)
+  }
+
+  /**
+   * Show the fighter's emoji on the bar and in both lists
+   */
+  #renderFighter (): void {
+    this.#bar.renderFighter(this.#fighterId)
+    this.#center.renderFighter(this.#fighterId)
   }
 
   /**
@@ -265,6 +290,13 @@ class Game {
    */
   get bar (): ControlBar {
     return this.#bar
+  }
+
+  /**
+   * Start screen and game over panel
+   */
+  get center (): CenterScreen {
+    return this.#center
   }
 
   /**
@@ -300,6 +332,7 @@ class Game {
     }
     this.#state = next
     this.#bar.closePicker()
+    this.#center.hide()
     this.#stage.create()
     this.#stage.setTarget()
     this.#snapshot = undefined
@@ -348,6 +381,7 @@ class Game {
     this.#stopSession()
     this.#bar.render(this.#state)
     this.#stage.remove()
+    this.#center.showStart(this.#offerFighters)
     return true
   }
 
@@ -378,6 +412,7 @@ class Game {
     this.page.clear()
     this.#sound.dispose()
     this.#bar.remove()
+    this.#center.remove()
     this.#stage.remove()
     this.#state = createInitialState()
   }
@@ -392,8 +427,7 @@ class Game {
     this.#fighter = undefined
     this.#loop.clear()
     this.#session.clear()
-    this.#gameOverText?.remove()
-    this.#gameOverText = undefined
+    this.#center.hide()
     this.#snapshot = undefined
     document.body.classList.remove('is-active', 'is-bomber')
   }
@@ -463,9 +497,7 @@ class Game {
     this.#fighter?.stop()
     this.#attack?.stop()
     this.#bar.render(this.#state)
-    this.#gameOverText = document.createElement('start-text')
-    this.#gameOverText.innerHTML = `GAME OVER<br><span>SCORE ${this.#state.score.toLocaleString()}</span>`
-    document.body.appendChild(this.#gameOverText)
+    this.#center.showGameOver(this.#state.score)
     this.#sound.play('dead')
   }
 

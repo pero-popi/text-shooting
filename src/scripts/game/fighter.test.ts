@@ -91,6 +91,20 @@ describe('Fighter', () => {
   })
 })
 
+describe('over the game\'s own panels', () => {
+  test.each(['text-shooting-bar', 'text-shooting-center'])('hides over <%s>, and comes back over the page', (tag) => {
+    chromeLikeLayout()
+    fighter.start()
+    const panel = document.createElement(tag)
+    document.body.appendChild(panel)
+    panel.dispatchEvent(new MouseEvent('mousemove', { clientX: 10, clientY: 10, bubbles: true }))
+    expect(fighter.hidden).toBe(true)
+    move(50, 60)
+    expect(fighter.hidden).toBe(false)
+    panel.remove()
+  })
+})
+
 describe('choosing the emoji', () => {
   test('the airplane is used by default, without turning it', () => {
     expect(fighter.node.dataset.emoji).toBe('✈️')

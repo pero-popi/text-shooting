@@ -36,7 +36,7 @@ describe('localize', () => {
     localize(document)
     expect(document.documentElement.lang).toBe('ja')
     expect(text('h1')).toBe('テキストシューティング')
-    expect(text('#start')).toBe('開始')
+    expect(text('#start')).toBe('このページで遊ぶEnter')
   })
 
   test('shows English in any other browser', () => {
@@ -44,8 +44,20 @@ describe('localize', () => {
     localize(document)
     expect(document.documentElement.lang).toBe('en')
     expect(text('h1')).toBe('Text Shooting')
-    expect(text('#start')).toBe('Start')
+    expect(text('#start')).toBe('Play on this pageEnter')
     expect(document.body.textContent).not.toMatch(/[ぁ-んァ-ヶ一-龠]/)
+  })
+
+  test('the items are shown with the same emoji as in the game', () => {
+    expect(Array.from(document.querySelectorAll('li .icon'), (node) => node.textContent)).toEqual(['❤️', '💥', '⚡'])
+  })
+
+  test('uses the same colors and fonts as the control bar and the panel in the middle of the screen', () => {
+    const theme = readFileSync(resolve(__dirname, '../game/theme.css'), 'utf8')
+    const variables = (css: string) => Object.fromEntries(Array.from(css.matchAll(/(--ts-[\w-]+):\s*([^;]+);/g), (match) => [match[1], match[2]!.trim()]))
+    const expected = variables(theme)
+    expect(Object.keys(expected).length).toBeGreaterThan(5)
+    expect(variables(POPUP)).toEqual(expected)
   })
 
   test('puts texts in as text, not as HTML', () => {

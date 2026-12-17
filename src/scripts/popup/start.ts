@@ -46,7 +46,7 @@ export async function startGameInTab (injector: Injector): Promise<boolean> {
 }
 
 /**
- * Connect the popup's Start button
+ * Connect the popup's Play on this page button
  * @param root Popup document
  * @param injector What the popup needs from the browser
  * @param close Closes the popup
@@ -63,9 +63,9 @@ export function setupPopup (root: Document, injector: Injector, close: () => voi
       close()
       return
     }
+    // The page will not allow it however often it is pressed
     message.textContent = t('cannotPlay')
     message.hidden = false
-    button.disabled = false
   })
   button.focus()
 }

@@ -5,9 +5,6 @@
   "extDescription": {
     "message": "Every character is text! The text on the web page attacks you. Dodge its shots and destroy it in this shooting game."
   },
-  "start": {
-    "message": "Start"
-  },
   "reset": {
     "message": "Reset"
   },
@@ -17,11 +14,8 @@
   "cannotPlay": {
     "message": "You can't play on this page"
   },
-  "howToStart": {
-    "message": "How to start"
-  },
   "howToStartText": {
-    "message": "Press Start (or the Enter key) to show the control bar on this tab."
+    "message": "Press Play on this page (or the Enter key) to show the start screen in the middle of the page and the control bar at the bottom right."
   },
   "shortcutNote": {
     "message": "You can also open this window with Alt+Shift+S (change it at chrome://extensions/shortcuts)."
@@ -29,11 +23,8 @@
   "controlBar": {
     "message": "Control bar"
   },
-  "startText": {
-    "message": "Starts the game."
-  },
   "resetText": {
-    "message": "Stops the game and restores the page."
+    "message": "Stops the game, restores the page and returns to the start screen."
   },
   "endText": {
     "message": "Ends the game and removes the control bar."
@@ -96,7 +87,7 @@
     "message": "Number of characters destroyed"
   },
   "lifeText": {
-    "message": "Life. When an enemy shot hits you, you lose 1 and your shot drops 1 level."
+    "message": "Life. When an enemy shot hits you, you lose 1 and your shot drops 1 level. The gauge turns red at 3 or less."
   },
   "lifeNote": {
     "message": "Up to 10"
@@ -120,10 +111,10 @@
     "message": "Text inside iframes does not become an enemy."
   },
   "noteHide": {
-    "message": "Over iframes and the control bar, your ship disappears and cannot fire."
+    "message": "Over iframes, the control bar and the panel in the middle of the screen, your ship disappears and cannot fire."
   },
   "noteReload": {
-    "message": "Moving to another page or reloading ends the game. Press Start again."
+    "message": "Moving to another page or reloading ends the game. Press Play on this page again."
   },
   "sound": {
     "message": "Sound"
@@ -142,5 +133,92 @@
   },
   "fighterNote": {
     "message": "You choose it the first time you play. Your choice is remembered."
+  },
+  "tagline": {
+    "message": "The text on this page becomes your enemy"
+  },
+  "startGame": {
+    "message": "Start game"
+  },
+  "chooseFighter": {
+    "message": "Choose your ship"
+  },
+  "chooseLater": {
+    "message": "You can change it later from the control bar."
+  },
+  "moveWithMouse": {
+    "message": "Move with the mouse"
+  },
+  "gameOverText": {
+    "message": "Your ship is out of lives"
+  },
+  "destroyedText": {
+    "message": "characters destroyed"
+  },
+  "playAgain": {
+    "message": "Play again"
+  },
+  "playAgainNote": {
+    "message": "Puts the page's text back and returns to the start screen."
+  },
+  "fighterAirplane": {
+    "message": "Airplane"
+  },
+  "fighterRocket": {
+    "message": "Rocket"
+  },
+  "fighterUfo": {
+    "message": "UFO"
+  },
+  "fighterSmallAirplane": {
+    "message": "Small plane"
+  },
+  "fighterHelicopter": {
+    "message": "Helicopter"
+  },
+  "fighterDragon": {
+    "message": "Dragon"
+  },
+  "fighterEagle": {
+    "message": "Eagle"
+  },
+  "fighterFish": {
+    "message": "Fish"
+  },
+  "life": {
+    "message": "Life"
+  },
+  "bombs": {
+    "message": "Bombs"
+  },
+  "noBombs": {
+    "message": "None"
+  },
+  "soundOn": {
+    "message": "Sound on"
+  },
+  "soundOff": {
+    "message": "Sound off"
+  },
+  "idleHint": {
+    "message": "Press Start game in the middle of the screen."
+  },
+  "gameOverHint": {
+    "message": "Press Reset to play again."
+  },
+  "playHere": {
+    "message": "Play on this page"
+  },
+  "popupTagline": {
+    "message": "A shooting game where web page text fights back"
+  },
+  "shotCard": {
+    "message": "Hold to fire"
+  },
+  "bombCard": {
+    "message": "Clear the screen"
+  },
+  "moreInfo": {
+    "message": "Control bar and more"
   }
 }

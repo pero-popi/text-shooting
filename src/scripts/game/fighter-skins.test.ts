@@ -8,7 +8,7 @@ describe('fighter skins', () => {
   })
 
   test('the default is the airplane', () => {
-    expect(fighterSkin(DEFAULT_FIGHTER)).toEqual({ id: 'airplane', emoji: '✈️' })
+    expect(fighterSkin(DEFAULT_FIGHTER)).toEqual({ id: 'airplane', emoji: '✈️', nameKey: 'fighterAirplane' })
   })
 
   test.each([['rocket', true], ['submarine', false], [1, false], [undefined, false]] as const)('%j is an id: %s', (value, expected) => {

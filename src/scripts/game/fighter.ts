@@ -1,9 +1,15 @@
+import { CENTER_SCREEN_TAG } from './center-screen'
 import { CONTROL_BAR_TAG } from './control-bar'
 import type { Actor } from './loop'
 import { DEFAULT_FIGHTER, fighterSkin, type FighterSkin } from './fighter-skins'
 import { EMPTY_RECT, type Rect } from './rect'
 import Scheduler from './scheduler'
 import type Sound from './sound'
+
+/**
+ * The game's own panels: over them the fighter hides
+ */
+const COVERING_TAGS: readonly string[] = [CONTROL_BAR_TAG, CENTER_SCREEN_TAG]
 
 /**
  * Time between shots while Z is held, in milliseconds
@@ -298,10 +304,11 @@ class Fighter implements Actor {
   #setPosition (event: MouseEvent): void {
     this.#mouseX = event.clientX
     this.#mouseY = event.clientY
-    // Over the control bar the fighter hides, so the normal cursor can
-    // press the bar's buttons. From outside its shadow root, events inside
-    // the bar have the bar's host element as their target.
-    if (event.target instanceof Element && event.target.localName === CONTROL_BAR_TAG) {
+    // Over the control bar and the panel in the middle of the screen the
+    // fighter hides, so the normal cursor can press their buttons. From
+    // outside their shadow roots, events inside them have the host element
+    // as their target.
+    if (event.target instanceof Element && COVERING_TAGS.includes(event.target.localName)) {
       this.#node.classList.add('is-hide')
       return
     }

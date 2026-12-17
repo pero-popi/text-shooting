@@ -5,9 +5,6 @@
   "extDescription": {
     "message": "登場するキャラクターは、すべてテキスト！ Web ページのテキストが攻撃してくるので、よけながら破壊していくシューティングゲームです。"
   },
-  "start": {
-    "message": "開始"
-  },
   "reset": {
     "message": "リセット"
   },
@@ -17,11 +14,8 @@
   "cannotPlay": {
     "message": "このページでは遊べません"
   },
-  "howToStart": {
-    "message": "ゲームの始め方"
-  },
   "howToStartText": {
-    "message": "［開始］（または Enter キー）を押すと、このタブにコントロールバーが表示されます。"
+    "message": "［このページで遊ぶ］（または Enter キー）を押すと、ページの中央に開始画面と、右下にコントロールバーが出ます。"
   },
   "shortcutNote": {
     "message": "ショートカット Alt＋Shift＋S でも、この画面を開けます（chrome://extensions/shortcuts で変更できます）。"
@@ -29,11 +23,8 @@
   "controlBar": {
     "message": "コントロールバー"
   },
-  "startText": {
-    "message": "ゲームを始めます。"
-  },
   "resetText": {
-    "message": "ゲームを止めて、ページを元に戻します。"
+    "message": "ゲームを止めて、ページを元に戻し、開始画面に戻ります。"
   },
   "endText": {
     "message": "ゲームを終わり、コントロールバーも消します。"
@@ -96,7 +87,7 @@
     "message": "破壊したテキストの数"
   },
   "lifeText": {
-    "message": "ライフ。敵の弾に当たると 1 つ減り、ショットも 1 段階弱くなります。"
+    "message": "ライフ。敵の弾に当たると 1 つ減り、ショットも 1 段階弱くなります。3 以下でゲージが赤くなります。"
   },
   "lifeNote": {
     "message": "最大 10 個"
@@ -120,10 +111,10 @@
     "message": "iframe の中のテキストは、敵になりません。"
   },
   "noteHide": {
-    "message": "iframe とコントロールバーの上では、自機が消えて撃てなくなります。"
+    "message": "iframe、コントロールバー、画面中央のパネルの上では、自機が消えて撃てなくなります。"
   },
   "noteReload": {
-    "message": "ページを移動したり再読み込みしたりすると、ゲームは終わります。もう一度［開始］を押してください。"
+    "message": "ページを移動したり再読み込みしたりすると、ゲームは終わります。もう一度［このページで遊ぶ］を押してください。"
   },
   "sound": {
     "message": "サウンド"
@@ -142,5 +133,92 @@
   },
   "fighterNote": {
     "message": "初めて起動したときに選べます。選んだ絵文字は次回も引き継がれます。"
+  },
+  "tagline": {
+    "message": "このページの文字が敵になります"
+  },
+  "startGame": {
+    "message": "ゲーム開始"
+  },
+  "chooseFighter": {
+    "message": "自機を選んでください"
+  },
+  "chooseLater": {
+    "message": "あとからコントロールバーで選び直せます。"
+  },
+  "moveWithMouse": {
+    "message": "マウスで移動"
+  },
+  "gameOverText": {
+    "message": "自機のライフがなくなりました"
+  },
+  "destroyedText": {
+    "message": "文字を破壊しました"
+  },
+  "playAgain": {
+    "message": "もう一度遊ぶ"
+  },
+  "playAgainNote": {
+    "message": "ページの文字を元に戻して、開始画面に戻ります。"
+  },
+  "fighterAirplane": {
+    "message": "飛行機"
+  },
+  "fighterRocket": {
+    "message": "ロケット"
+  },
+  "fighterUfo": {
+    "message": "UFO"
+  },
+  "fighterSmallAirplane": {
+    "message": "小型機"
+  },
+  "fighterHelicopter": {
+    "message": "ヘリコプター"
+  },
+  "fighterDragon": {
+    "message": "ドラゴン"
+  },
+  "fighterEagle": {
+    "message": "ワシ"
+  },
+  "fighterFish": {
+    "message": "魚"
+  },
+  "life": {
+    "message": "ライフ"
+  },
+  "bombs": {
+    "message": "ボム"
+  },
+  "noBombs": {
+    "message": "なし"
+  },
+  "soundOn": {
+    "message": "音 ON"
+  },
+  "soundOff": {
+    "message": "音 OFF"
+  },
+  "idleHint": {
+    "message": "画面中央の［ゲーム開始］で始まります。"
+  },
+  "gameOverHint": {
+    "message": "もう一度遊ぶには［リセット］を押します。"
+  },
+  "playHere": {
+    "message": "このページで遊ぶ"
+  },
+  "popupTagline": {
+    "message": "Web ページの文字が敵になるシューティング"
+  },
+  "shotCard": {
+    "message": "押して連射"
+  },
+  "bombCard": {
+    "message": "画面を一掃"
+  },
+  "moreInfo": {
+    "message": "コントロールバーとその他の説明"
   }
 }

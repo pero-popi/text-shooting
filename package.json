@@ -12,6 +12,7 @@
     "postinstall": "wxt prepare",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "icons": "node scripts/build-icons.mjs",
     "bench": "node bench/serve.mjs"
   },
   "browserslist": [
@@ -20,6 +21,7 @@
     "not dead"
   ],
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "eslint": "^9.39.5",
     "globals": "^17.15.0",
     "happy-dom": "21.0.4",

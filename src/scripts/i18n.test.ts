@@ -4,10 +4,10 @@ import { t, uiLanguage } from './i18n'
 
 describe('t', () => {
   test('gives the text in the display language', () => {
-    expect(t('start')).toBe('開始')
+    expect(t('startGame')).toBe('ゲーム開始')
     expect(uiLanguage()).toBe('ja')
     useLanguage('en')
-    expect(t('start')).toBe('Start')
+    expect(t('startGame')).toBe('Start game')
     expect(uiLanguage()).toBe('en')
   })
 

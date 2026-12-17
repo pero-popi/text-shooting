@@ -11,6 +11,7 @@ const idle = createInitialState()
 const playing = startGame(idle)
 
 const text = (bar: ControlBar, selector: string) => bar.root.querySelector(selector)!.textContent
+const gauge = (bar: ControlBar) => bar.root.querySelector<HTMLElement>('.fill')!
 
 describe('ControlBar', () => {
   test('is placed on the page as one element, with its contents in a closed shadow root', () => {
@@ -20,20 +21,31 @@ describe('ControlBar', () => {
     expect(hosts).toHaveLength(1)
     expect(hosts[0]!.shadowRoot).toBeNull()
     expect(hosts[0]!.childNodes).toHaveLength(0)
-    expect(bar.root.querySelectorAll('button')).toHaveLength(13)
+    expect(bar.root.querySelectorAll('button')).toHaveLength(12)
   })
 
-  test('has Start, Reset and End buttons', () => {
+  test('has Reset, sound and End buttons with an icon and text, and no Start button', () => {
     const bar = new ControlBar()
-    expect([bar.startButton, bar.resetButton, bar.endButton].map((button) => button.textContent)).toEqual(['開始', 'リセット', '終了'])
+    const names = Array.from(bar.root.querySelectorAll<HTMLButtonElement>('.buttons button'), (button) => button.dataset.name)
+    expect(names).toEqual(['reset', 'sound', 'end'])
+    expect([bar.resetButton, bar.soundButton, bar.endButton].map((button) => button.textContent)).toEqual(['リセット', '音 OFF', '終了'])
+    for (const button of [bar.resetButton, bar.soundButton, bar.endButton]) {
+      expect(button.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+    }
+    expect(bar.root.querySelector('[data-name="start"]')).toBeNull()
+    expect('startButton' in bar).toBe(false)
   })
 
-  test('in English, the buttons are Start, Reset and End', () => {
+  test('in English, the buttons are Reset, Sound off and End', () => {
     useLanguage('en')
     const bar = new ControlBar()
-    expect([bar.startButton, bar.resetButton, bar.endButton].map((button) => button.textContent)).toEqual(['Start', 'Reset', 'End'])
-    expect(bar.soundButton.getAttribute('aria-label')).toBe('Sound')
+    expect([bar.resetButton, bar.soundButton, bar.endButton].map((button) => button.textContent)).toEqual(['Reset', 'Sound off', 'End'])
+    bar.renderSound(true)
+    expect(bar.soundButton.textContent).toBe('Sound on')
     expect(bar.soundButton.title).toBe('Sound on/off')
+    bar.render(createInitialState())
+    expect(text(bar, '.hint')).toBe('Press Start game in the middle of the screen.')
+    expect(text(bar, '.life .label')).toBe('Life')
   })
 
   test('has its styles inside the shadow root', () => {
@@ -42,20 +54,49 @@ describe('ControlBar', () => {
     expect(styled).toBe(true)
   })
 
-  test('shows score, one gauge per life and one 💥 per bomb', () => {
+  test('shows score, a life gauge with a count, and one 💥 per bomb', () => {
     const bar = new ControlBar()
     bar.render({ ...playing, score: 1234, life: 7, bombs: 2 })
-    expect(text(bar, '.score')).toBe('SCORE\u00a0\u00a01,234')
-    expect(text(bar, '.life')).toBe('▃▃▃▃▃▃▃')
+    expect(text(bar, '.score')).toBe('SCORE1,234')
+    expect(gauge(bar).style.width).toBe('70%')
+    expect(text(bar, '.count')).toBe('7/10')
     expect(text(bar, '.bombs')).toBe('💥💥')
   })
 
-  test('shows the starting values: score 0, 10 lives, 3 bombs', () => {
+  test('shows the starting values: score 0, 10/10 lives, 3 bombs', () => {
     const bar = new ControlBar()
     bar.render(playing)
     expect(text(bar, '.score span')).toBe('0')
-    expect(text(bar, '.life')).toHaveLength(10)
+    expect(gauge(bar).style.width).toBe('100%')
+    expect(text(bar, '.count')).toBe('10/10')
     expect(text(bar, '.bombs')).toBe('💥💥💥')
+  })
+
+  test.each([[10, false], [4, false], [3, true], [1, true], [0, true]])('with %i lives, the gauge is red: %s', (life, low) => {
+    const bar = new ControlBar()
+    bar.render({ ...playing, life })
+    expect(gauge(bar).classList.contains('is-low')).toBe(low)
+    expect(text(bar, '.count')).toBe(`${life}/10`)
+  })
+
+  test('with no bombs, shows なし', () => {
+    const bar = new ControlBar()
+    bar.render({ ...playing, bombs: 0 })
+    expect(text(bar, '.bombs')).toBe('なし')
+  })
+
+  test.each<[GameState['phase'], string | null]>([
+    ['idle', '画面中央の［ゲーム開始］で始まります。'],
+    ['playing', null],
+    ['gameover', 'もう一度遊ぶには［リセット］を押します。']
+  ])('while %s, the hint is %s', (phase, hint) => {
+    const bar = new ControlBar()
+    bar.render({ ...idle, phase })
+    const node = bar.root.querySelector<HTMLElement>('.hint')!
+    expect(node.hidden).toBe(hint === null)
+    if (hint !== null) {
+      expect(node.textContent).toBe(hint)
+    }
   })
 
   test('stops updating very large scores', () => {
@@ -65,30 +106,29 @@ describe('ControlBar', () => {
     expect(text(bar, '.score span')).toBe('5')
   })
 
-  test.each<[GameState['phase'], boolean, boolean]>([
-    ['idle', false, true],
-    ['playing', true, false],
-    ['gameover', true, false]
-  ])('while %s, Start disabled: %s, Reset disabled: %s', (phase, startDisabled, resetDisabled) => {
+  test.each<[GameState['phase'], boolean]>([
+    ['idle', true],
+    ['playing', false],
+    ['gameover', false]
+  ])('while %s, Reset disabled: %s', (phase, resetDisabled) => {
     const bar = new ControlBar()
     bar.render({ ...idle, phase })
-    expect(bar.startButton.disabled).toBe(startDisabled)
     expect(bar.resetButton.disabled).toBe(resetDisabled)
     expect(bar.endButton.disabled).toBe(false)
     expect(bar.soundButton.disabled).toBe(false)
   })
 
-  test('the sound button shows 🔇 at first, and follows the setting', () => {
+  test('the sound button shows 音 OFF at first, and follows the setting', () => {
     const bar = new ControlBar()
     expect(bar.soundButton.dataset.name).toBe('sound')
-    expect(bar.soundButton.getAttribute('aria-label')).toBe('サウンド')
-    expect(bar.soundButton.textContent).toBe('🔇')
+    expect(bar.soundButton.title).toBe('サウンド ON/OFF')
+    expect(bar.soundButton.textContent).toBe('音 OFF')
     expect(bar.soundButton.getAttribute('aria-pressed')).toBe('false')
     bar.renderSound(true)
-    expect(bar.soundButton.textContent).toBe('🔊')
+    expect(bar.soundButton.textContent).toBe('音 ON')
     expect(bar.soundButton.getAttribute('aria-pressed')).toBe('true')
     bar.renderSound(false)
-    expect(bar.soundButton.textContent).toBe('🔇')
+    expect(bar.soundButton.textContent).toBe('音 OFF')
     expect(bar.soundButton.getAttribute('aria-pressed')).toBe('false')
   })
 
@@ -96,7 +136,7 @@ describe('ControlBar', () => {
     const bar = new ControlBar()
     bar.renderSound(true)
     bar.render(playing)
-    expect(bar.soundButton.textContent).toBe('🔊')
+    expect(bar.soundButton.textContent).toBe('音 ON')
   })
 
   test('the fighter button shows the chosen emoji, and the list is closed at first', () => {
@@ -114,6 +154,7 @@ describe('ControlBar', () => {
   test('the list has the 8 emoji, and marks the chosen one', () => {
     const bar = new ControlBar()
     expect(bar.pickerButtons.map((button) => button.textContent)).toEqual(['✈️', '🚀', '🛸', '🛩️', '🚁', '🐉', '🦅', '🐟'])
+    expect(bar.pickerButtons[4]!.getAttribute('aria-label')).toBe('ヘリコプター')
     bar.renderFighter('ufo')
     expect(bar.pickerButtons.filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.dataset.fighter)).toEqual(['ufo'])
   })

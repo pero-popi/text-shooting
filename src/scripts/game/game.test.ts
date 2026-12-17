@@ -64,6 +64,8 @@ function advance (ms: number): void {
 
 const barText = (selector: string) => game!.bar.root.querySelector(selector)!.textContent
 
+const centerText = (selector: string) => game!.center.root.querySelector(selector)!.textContent
+
 const key = (type: 'keydown' | 'keyup', code: string) => document.dispatchEvent(new KeyboardEvent(type, { code }))
 
 beforeEach(() => {
@@ -101,17 +103,29 @@ describe('starting', () => {
     expect(game.start()).toBe(true)
     expect(game.state).toMatchObject({ phase: 'playing', score: 0, life: 10, bombs: 3, shotLevel: 1 })
     expect(barText('.score span')).toBe('0')
-    expect(barText('.life')).toBe('▃'.repeat(10))
+    expect(barText('.count')).toBe('10/10')
     expect(barText('.bombs')).toBe('💥💥💥')
     expect(document.querySelectorAll('char')).toHaveLength(20)
     expect(document.querySelector('fighter')).not.toBeNull()
     expect(sound.played).toEqual(['start'])
   })
 
-  test('the start button starts the game', () => {
+  test('the game is launched waiting, with the start screen in the middle and the focus on Start game', () => {
     const game = createGame()
-    game.bar.startButton.click()
+    expect(game.state.phase).toBe('idle')
+    expect(document.querySelectorAll('text-shooting-center')).toHaveLength(1)
+    expect(game.center.mode).toBe('start')
+    expect(game.center.choosing).toBe(false)
+    expect(game.center.root.activeElement).toBe(game.center.startButton)
+    expect(barText('.hint')).toBe('画面中央の［ゲーム開始］で始まります。')
+  })
+
+  test('Start game on the start screen starts the game and hides the start screen', () => {
+    const game = createGame()
+    game.center.startButton.click()
     expect(game.state.phase).toBe('playing')
+    expect(game.center.mode).toBe('hidden')
+    expect(game.bar.root.querySelector<HTMLElement>('.hint')!.hidden).toBe(true)
   })
 
   test('starting while playing is ignored', () => {
@@ -140,7 +154,8 @@ describe('resetting', () => {
     expect(game.state.phase).toBe('idle')
     expect(document.querySelector('p')!.outerHTML).toBe('<p>あああ</p>')
     expect(document.querySelectorAll('text-shooting-bar')).toHaveLength(1)
-    expect(game.bar.startButton.disabled).toBe(false)
+    expect(game.center.mode).toBe('start')
+    expect(game.center.root.activeElement).toBe(game.center.startButton)
     expect(game.bar.resetButton.disabled).toBe(true)
     expect(document.querySelector('fighter')).toBeNull()
     expect(document.body.classList.contains('is-active')).toBe(false)
@@ -211,7 +226,7 @@ describe('playing', () => {
     advance(520)
     expect(game.state.life).toBe(9)
     expect(game.state.shotLevel).toBe(0)
-    expect(barText('.life')).toBe('▃'.repeat(9))
+    expect(barText('.count')).toBe('9/10')
     expect(sound.played).toContain('damage2')
   })
 
@@ -260,7 +275,7 @@ describe('playing', () => {
 })
 
 describe('game over', () => {
-  test('losing the last life shows GAME OVER with the score', () => {
+  test('losing the last life shows the game over panel with the score', () => {
     const game = createGame(300)
     game.start()
     key('keydown', 'KeyZ')
@@ -269,13 +284,29 @@ describe('game over', () => {
     advance(5000)
     expect(game.state.phase).toBe('gameover')
     expect(game.state.life).toBe(0)
-    expect(document.querySelector('start-text')!.innerHTML).toBe('GAME OVER<br><span>SCORE 3</span>')
+    expect(game.center.mode).toBe('gameover')
+    expect(centerText('.over-title')).toBe('GAME OVER')
+    expect(centerText('.score')).toBe('3')
+    expect(game.center.root.activeElement).toBe(game.center.againButton)
     expect(document.querySelectorAll('text-shooting-bar')).toHaveLength(1)
-    expect(barText('.life')).toBe('')
-    expect(game.bar.startButton.disabled).toBe(true)
+    expect(barText('.count')).toBe('0/10')
+    expect(barText('.hint')).toBe('もう一度遊ぶには［リセット］を押します。')
     expect(game.bar.resetButton.disabled).toBe(false)
     expect(document.querySelector('fighter')!.classList.contains('is-hide')).toBe(true)
     expect(sound.played).toContain('dead')
+  })
+
+  test('Play again resets the game and goes back to the start screen', () => {
+    const game = createGame(3)
+    game.start()
+    layout['shot-enemy'] = layout.fighter!
+    advance(5000)
+    expect(game.state.phase).toBe('gameover')
+    game.center.againButton.click()
+    expect(game.state.phase).toBe('idle')
+    expect(game.center.mode).toBe('start')
+    expect(document.querySelector('p')!.outerHTML).toBe('<p>あああ</p>')
+    expect(document.querySelector('fighter')).toBeNull()
   })
 
   test('after game over, new attacks stop and keys do nothing', () => {
@@ -298,7 +329,7 @@ describe('game over', () => {
     advance(5000)
     expect(game.start()).toBe(false)
     game.reset()
-    expect(document.querySelector('start-text')).toBeNull()
+    expect(game.center.mode).toBe('start')
     layout['shot-enemy'] = FAR_AWAY
     expect(game.start()).toBe(true)
     expect(game.state).toMatchObject({ phase: 'playing', score: 0, life: 10, bombs: 3 })
@@ -321,7 +352,7 @@ describe('dispose', () => {
     game.dispose()
     expect(game.activeTasks).toBe(0)
     expect(vi.getTimerCount()).toBe(0)
-    expect(document.querySelectorAll('text-shooting-bar, fighter, shot-fighter, shot-enemy, item, start-text, wrap, char')).toHaveLength(0)
+    expect(document.querySelectorAll('text-shooting-bar, text-shooting-center, fighter, shot-fighter, shot-enemy, item, wrap, char')).toHaveLength(0)
     expect(document.body.className).toBe('')
 
     const played = sound.played.length
@@ -362,7 +393,7 @@ describe('the End button', () => {
     expect(onEnd).toHaveBeenCalledTimes(1)
     expect(game.activeTasks).toBe(0)
     expect(vi.getTimerCount()).toBe(0)
-    expect(document.querySelectorAll('text-shooting-bar, fighter, shot-fighter, shot-enemy, item, start-text, wrap, char')).toHaveLength(0)
+    expect(document.querySelectorAll('text-shooting-bar, text-shooting-center, fighter, shot-fighter, shot-enemy, item, wrap, char')).toHaveLength(0)
     expect(document.querySelector('p')!.textContent).toBe('あ'.repeat(300))
     expect(document.body.className).toBe('')
   })
@@ -613,7 +644,7 @@ describe('turning sound on and off', () => {
 
   test('by default, no sound plays: not the start, nor shots', () => {
     const game = createGame()
-    expect(soundButton().textContent).toBe('🔇')
+    expect(soundButton().textContent).toBe('音 OFF')
     game.start()
     key('keydown', 'KeyZ')
     vi.advanceTimersByTime(250)
@@ -625,7 +656,7 @@ describe('turning sound on and off', () => {
   test('the sound button turns sound on, and sounds play after that', () => {
     const game = createGame()
     soundButton().click()
-    expect(soundButton().textContent).toBe('🔊')
+    expect(soundButton().textContent).toBe('音 ON')
     expect(soundButton().getAttribute('aria-pressed')).toBe('true')
     game.start()
     expect(sound.played).toEqual(['start'])
@@ -637,7 +668,7 @@ describe('turning sound on and off', () => {
     game.start()
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
     soundButton().click()
-    expect(soundButton().textContent).toBe('🔇')
+    expect(soundButton().textContent).toBe('音 OFF')
     expect(pause).toHaveBeenCalled()
     key('keydown', 'KeyZ')
     vi.advanceTimersByTime(250)
@@ -663,10 +694,10 @@ describe('turning sound on and off', () => {
     createGame()
     game!.dispose()
     game = new Game({ measure, sound, soundEnabled: Promise.resolve(true) })
-    expect(soundButton().textContent).toBe('🔇')
+    expect(soundButton().textContent).toBe('音 OFF')
     await flush()
     expect(sound.enabled).toBe(true)
-    expect(soundButton().textContent).toBe('🔊')
+    expect(soundButton().textContent).toBe('音 ON')
   })
 
   test('pressing the button before the saved setting arrives wins over it', async () => {
@@ -678,7 +709,7 @@ describe('turning sound on and off', () => {
     resolve(true)
     await flush()
     expect(sound.enabled).toBe(false)
-    expect(soundButton().textContent).toBe('🔇')
+    expect(soundButton().textContent).toBe('音 OFF')
   })
 
   test('a setting that arrives after End is ignored', async () => {
@@ -720,38 +751,48 @@ describe('choosing the fighter', () => {
     return game
   }
 
-  test('a player who has never chosen sees the list when the game is launched', async () => {
+  const center = () => game!.center
+  const pickOnStart = (id: string) => center().pickerButtons.find((button) => button.dataset.fighter === id)!.click()
+
+  test('a player who has never chosen sees the list on the start screen, not on the bar', async () => {
     gameWith(Promise.resolve(undefined))
-    expect(bar().pickerOpen).toBe(false)
+    expect(center().choosing).toBe(false)
     await flush()
-    expect(bar().pickerOpen).toBe(true)
+    expect(center().choosing).toBe(true)
+    expect(bar().pickerOpen).toBe(false)
   })
 
-  test('starting without choosing closes the list and plays with the airplane, saving nothing', async () => {
+  test('starting without choosing plays with the airplane, saving nothing, and the list is offered again after reset', async () => {
     const game = gameWith(Promise.resolve(undefined))
     await flush()
     game.start()
-    expect(bar().pickerOpen).toBe(false)
+    expect(center().mode).toBe('hidden')
     expect(fighterNode().dataset.emoji).toBe('✈️')
     expect(await loadFighter()).toBeUndefined()
+    game.reset()
+    expect(center().choosing).toBe(true)
   })
 
-  test('choosing from the list closes it, is used when starting and is saved', async () => {
+  test('choosing on the start screen marks it, keeps the list, is used when starting and is saved', async () => {
     const game = gameWith(Promise.resolve(undefined))
     await flush()
-    pick('rocket')
-    expect(bar().pickerOpen).toBe(false)
+    pickOnStart('rocket')
+    expect(center().choosing).toBe(true)
+    expect(center().pickerButtons.filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.dataset.fighter)).toEqual(['rocket'])
     expect(bar().fighterButton.textContent).toBe('🚀')
     game.start()
     expect(fighterNode().dataset.emoji).toBe('🚀')
     await flush()
     expect(await loadFighter()).toBe('rocket')
+    game.reset()
+    expect(center().choosing).toBe(false)
   })
 
   test('a saved fighter is used, and the list stays closed', async () => {
     const game = gameWith(Promise.resolve('dragon'))
     await flush()
     expect(bar().pickerOpen).toBe(false)
+    expect(center().choosing).toBe(false)
     expect(bar().fighterButton.textContent).toBe('🐉')
     expect(game.fighterId).toBe('dragon')
     game.start()
@@ -810,6 +851,6 @@ describe('choosing the fighter', () => {
     game.end()
     resolve(undefined)
     await flush()
-    expect(bar().pickerOpen).toBe(false)
+    expect(center().choosing).toBe(false)
   })
 })

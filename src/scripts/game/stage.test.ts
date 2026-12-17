@@ -54,7 +54,7 @@ describe('splitting text', () => {
     expect(document.querySelector('input')!.value).toBe('abc')
   })
 
-  test.each(['point', 'bomber', 'item', 'start', 'reset', 'start-text', 'text-shooting-bar'])(
+  test.each(['point', 'bomber', 'item', 'start', 'reset', 'text-shooting-bar', 'text-shooting-center'])(
     'text inside the game element <%s> is not split',
     (tag) => {
       document.body.innerHTML = `<${tag}>abc</${tag}>`

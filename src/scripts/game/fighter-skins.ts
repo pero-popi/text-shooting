@@ -1,16 +1,17 @@
 /**
  * Emoji the player can choose for the fighter. They are shown as they are,
- * without turning them to face one way.
+ * without turning them to face one way. nameKey is the text read out for
+ * each one.
  */
 export const FIGHTER_SKINS = [
-  { id: 'airplane', emoji: '✈️' },
-  { id: 'rocket', emoji: '🚀' },
-  { id: 'ufo', emoji: '🛸' },
-  { id: 'smallAirplane', emoji: '🛩️' },
-  { id: 'helicopter', emoji: '🚁' },
-  { id: 'dragon', emoji: '🐉' },
-  { id: 'eagle', emoji: '🦅' },
-  { id: 'fish', emoji: '🐟' }
+  { id: 'airplane', emoji: '✈️', nameKey: 'fighterAirplane' },
+  { id: 'rocket', emoji: '🚀', nameKey: 'fighterRocket' },
+  { id: 'ufo', emoji: '🛸', nameKey: 'fighterUfo' },
+  { id: 'smallAirplane', emoji: '🛩️', nameKey: 'fighterSmallAirplane' },
+  { id: 'helicopter', emoji: '🚁', nameKey: 'fighterHelicopter' },
+  { id: 'dragon', emoji: '🐉', nameKey: 'fighterDragon' },
+  { id: 'eagle', emoji: '🦅', nameKey: 'fighterEagle' },
+  { id: 'fish', emoji: '🐟', nameKey: 'fighterFish' }
 ] as const
 
 export type FighterSkin = typeof FIGHTER_SKINS[number]
