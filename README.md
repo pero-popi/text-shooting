@@ -2,10 +2,6 @@
 WebサイトがシューティングゲームになるChrome 拡張機能です。  
 ページ内のテキストが攻撃してくるので、避けながらテキストを破壊していきます。
 
-## Demo
-https://github.com/user-attachments/assets/ab02dfc1-7788-4800-9d4c-8a35e7a79cfc
-
-
 ## インストール方法
 
 ### Releases からインストールする
@@ -31,7 +27,8 @@ npm run build    # .output/chrome-mv3 にビルド
 npm run zip      # 配布用の zip を .output に作成
 npm run lint     # ESLint・型チェック・stylelint
 npm run test     # 単体テスト（Vitest）
-npm run icons    # assets/icon の SVG からアイコンの PNG を書き出す
+npm run icons    # assets/icon の SVG からアイコンの PNG を、store/promo-tile.svg からプロモーション画像を書き出す
+npm run sounds   # scripts/build-sounds.mjs で効果音（WAV）を合成して書き出す
 ```
 
 ## 遊び方

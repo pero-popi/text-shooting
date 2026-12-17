@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
 import Sound, { SOUND_FILES } from './sound'
 
@@ -44,7 +46,7 @@ describe('Sound', () => {
     expect(sound.enabled).toBe(false)
     audios.forEach((audio) => expect(audio.pause).toHaveBeenCalled())
     sound.play('shot')
-    expect(audio('/sounds/beam.mp3').play).toHaveBeenCalledTimes(1)
+    expect(audio('/sounds/beam.wav').play).toHaveBeenCalledTimes(1)
   })
 
   test('plays the audio that matches the name when on', () => {
@@ -52,13 +54,13 @@ describe('Sound', () => {
     sound.setEnabled(true)
     expect(sound.enabled).toBe(true)
     sound.play('shot')
-    expect(audio('/sounds/beam.mp3').play).toHaveBeenCalledTimes(1)
-    expect(audio('/sounds/damage1.mp3').play).not.toHaveBeenCalled()
+    expect(audio('/sounds/beam.wav').play).toHaveBeenCalledTimes(1)
+    expect(audio('/sounds/damage1.wav').play).not.toHaveBeenCalled()
   })
 
   test('restarts the sound from the beginning', () => {
     const { sound, audio } = createSound()
-    const damage = audio('/sounds/damage2.mp3')
+    const damage = audio('/sounds/damage2.wav')
     damage.currentTime = 1.5
     sound.setEnabled(true)
     sound.play('damage2')
@@ -70,5 +72,20 @@ describe('Sound', () => {
     const { sound, audios } = createSound()
     sound.dispose()
     audios.forEach((audio) => expect(audio.pause).toHaveBeenCalled())
+  })
+})
+
+describe('sound files', () => {
+  test.each(Object.entries(SOUND_FILES))('%s is a WAV file made by npm run sounds', (_name, file) => {
+    const data = readFileSync(resolve(__dirname, '../../public', `.${file}`))
+    expect(file).toMatch(/^\/sounds\/\w+\.wav$/)
+    expect(data.subarray(0, 4).toString('ascii')).toBe('RIFF')
+    expect(data.subarray(8, 12).toString('ascii')).toBe('WAVE')
+    expect(data.length).toBeGreaterThan(1000)
+  })
+
+  test('the files can be loaded by the page', () => {
+    const config = readFileSync(resolve(__dirname, '../../../wxt.config.ts'), 'utf8')
+    expect(config).toContain("'sounds/*.wav'")
   })
 })

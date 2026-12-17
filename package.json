@@ -1,6 +1,6 @@
 {
   "name": "text-shooting",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "",
   "author": "",
   "license": "ISC",
@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "icons": "node scripts/build-icons.mjs",
+    "sounds": "node scripts/build-sounds.mjs",
     "bench": "node bench/serve.mjs"
   },
   "browserslist": [

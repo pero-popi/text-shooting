@@ -22,3 +22,10 @@ describe('icons', () => {
     }
   })
 })
+
+describe('store images', () => {
+  test('the small promo tile is 440x280 and has its SVG source', () => {
+    expect(pngSize(resolve(__dirname, '../../store/promo-tile.png'))).toEqual([440, 280])
+    expect(readFileSync(resolve(__dirname, '../../store/promo-tile.svg'), 'utf8')).toContain('<svg')
+  })
+})

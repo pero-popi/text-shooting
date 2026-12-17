@@ -2,13 +2,13 @@
  * Sound effects and their files
  */
 export const SOUND_FILES = {
-  shot: '/sounds/beam.mp3',
-  damage1: '/sounds/damage1.mp3',
-  damage2: '/sounds/damage2.mp3',
-  bom: '/sounds/bom.mp3',
-  item: '/sounds/item.mp3',
-  start: '/sounds/start.mp3',
-  dead: '/sounds/dead.mp3'
+  shot: '/sounds/beam.wav',
+  damage1: '/sounds/damage1.wav',
+  damage2: '/sounds/damage2.wav',
+  bom: '/sounds/bom.wav',
+  item: '/sounds/item.wav',
+  start: '/sounds/start.wav',
+  dead: '/sounds/dead.wav'
 } as const
 
 export type SoundName = keyof typeof SOUND_FILES

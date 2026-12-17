@@ -1,4 +1,5 @@
-// Writes the extension's PNG icons from the SVGs in assets/icon/.
+// Writes the extension's PNG icons from the SVGs in assets/icon/, and the
+// Web Store's small promo tile from store/promo-tile.svg.
 // Run with `npm run icons` after changing an SVG, and commit the PNGs.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -20,3 +21,8 @@ for (const { size, svg } of ICONS) {
   writeFileSync(out, png)
   console.log(`${out} (${size}x${size})`)
 }
+
+const promo = readFileSync(resolve(root, 'store/promo-tile.svg'), 'utf8')
+const promoOut = resolve(root, 'store/promo-tile.png')
+writeFileSync(promoOut, new Resvg(promo, { fitTo: { mode: 'width', value: 440 } }).render().asPng())
+console.log(`${promoOut} (440x280)`)
