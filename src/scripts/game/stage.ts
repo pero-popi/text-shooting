@@ -1,3 +1,5 @@
+import { CONTROL_BAR_TAG } from './control-bar'
+
 /**
  * Size and vertical position of a character on screen
  */
@@ -47,7 +49,7 @@ const EXCLUDED_ELEMENTS = [
 /**
  * The game's own elements, which are skipped when splitting
  */
-const GAME_ELEMENTS = ['point', 'bomber', 'wrap', 'char', 'item', 'start', 'reset', 'start-text']
+const GAME_ELEMENTS = ['point', 'bomber', 'wrap', 'char', 'item', 'start', 'reset', 'start-text', CONTROL_BAR_TAG]
 
 /**
  * Splits text into the characters a reader sees (grapheme clusters), so

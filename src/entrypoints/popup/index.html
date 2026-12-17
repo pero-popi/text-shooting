@@ -60,16 +60,43 @@
       margin-bottom: 5px;
       padding-left: 3px;
     }
+    #start {
+      width: calc(100% - 7px);
+      margin-bottom: 8px;
+      padding: 6px 0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #message {
+      margin: 0 0 8px;
+      color: #F00;
+      font-size: 12px;
+    }
+    p {
+      margin: 0 0 4px;
+      font-size: 12px;
+    }
+    .note {
+      font-size: 10px;
+      color: #555;
+    }
   </style>
 </head>
 <body>
   <h1>テキストシューティング</h1>
+  <button id="start" type="button" autofocus>開始</button>
+  <p id="message" hidden></p>
   <h2>ゲームの始め方</h2>
+  <p>［開始］（または Enter キー）を押すと、このタブにコントロールバーが表示されます。</p>
+  <p class="note">ショートカット [Alt] + [Shift] + [S] でも、この画面を開けます（chrome://extensions/shortcuts で変更できます）。</p>
+  <h2>コントロールバー</h2>
   <dl>
-    <dt>スタート</dt>
-    <dd>[shift] + [S]キー</dd>
+    <dt>開始</dt>
+    <dd>ゲームを始めます</dd>
     <dt>リセット</dt>
-    <dd>[shift] + [R]キー</dd>
+    <dd>ゲームを止めて、ページを元に戻します</dd>
+    <dt>終了</dt>
+    <dd>ゲームを終わり、バーも消します</dd>
   </dl>
   <h2>プレイヤーの操作方法</h2>
   <dl>
@@ -99,8 +126,11 @@
     <dd>ボムを使える回数</dd>
   </dl>
   <h2>その他</h2>
+  <p>プレイ中は、入力欄でも [Z] [X] キーがゲームの操作になります。</p>
   <p>スクロール中は敵の当たり判定が無効になります。</p>
   <p>iframeコンテンツのテキストは対象外になります。</p>
-  <p>iframe上ではプレイヤーの移動ができなくなります。</p>
+  <p>iframeとコントロールバーの上ではプレイヤーが消え、移動できなくなります。</p>
+  <p>ページを移動したり再読み込みしたりすると、ゲームは終わります。もう一度［開始］を押してください。</p>
+  <script type="module" src="./main.ts"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
+import ControlBar from './control-bar'
 import EnemyAttack from './enemy-attack'
 import EnemyShot from './enemy-shot'
 import Fighter from './fighter'
 import FighterShot, { SHOT_PATTERNS } from './fighter-shot'
-import Hud from './hud'
 import Item from './item'
 import GameLoop from './loop'
 import Scheduler from './scheduler'
@@ -31,11 +31,13 @@ const ATTACK_INTERVAL = 300
 const BOMB_EFFECT = 500
 
 /**
- * Options. Everything except onStart is for tests.
+ * Options. Everything except onStart and onEnd is for tests.
  */
 export type GameOptions = {
-  /** Called after a game starts, however it was started */
+  /** Called after a game starts */
   onStart?: () => void
+  /** Called after the End button cleaned everything up */
+  onEnd?: () => void
   root?: HTMLElement
   measure?: Measure
   sound?: Sound
@@ -71,9 +73,9 @@ class Game {
   #state: GameState = createInitialState()
 
   /**
-   * HUD
+   * Control bar
    */
-  #hud = new Hud()
+  #bar = new ControlBar()
 
   /**
    * Stage
@@ -111,6 +113,11 @@ class Game {
   #onStart: () => void
 
   /**
+   * Called after the End button cleaned everything up
+   */
+  #onEnd: () => void
+
+  /**
    * Last known mouse position
    */
   #mouse = { x: 0, y: 0 }
@@ -124,12 +131,22 @@ class Game {
     this.#sound = options.sound ?? new Sound()
     this.#random = options.random ?? Math.random
     this.#onStart = options.onStart ?? (() => {})
-    this.#hud.create()
+    this.#onEnd = options.onEnd ?? (() => {})
+    this.#bar.render(this.#state)
+    this.#bar.create()
     this.page.addEventListener(document, 'mousemove', (event) => {
       this.#mouse = { x: event.clientX, y: event.clientY }
     })
-    this.page.addEventListener(this.#hud.startButton, 'click', () => this.start())
-    this.page.addEventListener(this.#hud.resetButton, 'click', () => this.reset())
+    this.page.addEventListener(this.#bar.startButton, 'click', () => this.start())
+    this.page.addEventListener(this.#bar.resetButton, 'click', () => this.reset())
+    this.page.addEventListener(this.#bar.endButton, 'click', () => this.end())
+  }
+
+  /**
+   * Control bar
+   */
+  get bar (): ControlBar {
+    return this.#bar
   }
 
   /**
@@ -159,7 +176,7 @@ class Game {
     this.#state = next
     this.#stage.create()
     this.#stage.setTarget()
-    this.#hud.show(this.#state)
+    this.#bar.render(this.#state)
     const fighter = new Fighter(this.#sound, {
       fire: () => this.#fire(),
       bomb: () => this.#bomb()
@@ -194,7 +211,7 @@ class Game {
     }
     this.#state = next
     this.#stopSession()
-    this.#hud.hide()
+    this.#bar.render(this.#state)
     this.#stage.remove()
     return true
   }
@@ -209,12 +226,21 @@ class Game {
   }
 
   /**
+   * End the game from any phase: clean up everything, then tell onEnd
+   */
+  end (): void {
+    this.dispose()
+    this.#onEnd()
+  }
+
+  /**
    * Stop everything and remove everything the game added to the page
    */
   dispose (): void {
     this.#stopSession()
     this.page.clear()
-    this.#hud.remove()
+    this.#sound.dispose()
+    this.#bar.remove()
     this.#stage.remove()
     this.#state = createInitialState()
   }
@@ -255,12 +281,12 @@ class Game {
   #destroy (): void {
     const { state, spawnItem } = destroyEnemy(this.#state)
     this.#state = state
-    this.#hud.render(state)
+    this.#bar.render(state)
     if (spawnItem && this.#fighter) {
       this.#loop.add(new Item(chooseItem(this.#random()), this.#fighter.node, (kind) => {
         this.#sound.play('item')
         this.#state = pickItem(this.#state, kind)
-        this.#hud.render(this.#state)
+        this.#bar.render(this.#state)
       }))
     }
     this.#sound.play('damage1')
@@ -273,7 +299,7 @@ class Game {
     if (this.#fighter?.damage()) {
       const { state, gameOver } = takeDamage(this.#state)
       this.#state = state
-      this.#hud.render(state)
+      this.#bar.render(state)
       if (gameOver) {
         this.#gameOver()
       }
@@ -287,7 +313,7 @@ class Game {
   #gameOver (): void {
     this.#fighter?.stop()
     this.#attack?.stop()
-    this.#hud.hide()
+    this.#bar.render(this.#state)
     this.#gameOverText = document.createElement('start-text')
     this.#gameOverText.innerHTML = `GAME OVER<br><span>SCORE ${this.#state.score.toLocaleString()}</span>`
     document.body.appendChild(this.#gameOverText)
@@ -304,7 +330,7 @@ class Game {
       return
     }
     this.#state = state
-    this.#hud.render(state)
+    this.#bar.render(state)
     document.body.classList.add('is-bomber')
     document.querySelectorAll('shot-enemy').forEach((node) => {
       node.classList.add('is-hide')

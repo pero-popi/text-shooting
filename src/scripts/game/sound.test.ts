@@ -1,48 +1,52 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import Sound, { SOUND_NAMES } from './sound'
-
-afterEach(() => {
-  document.body.innerHTML = ''
-  vi.restoreAllMocks()
-})
+import { describe, expect, test, vi } from 'vitest'
+import Sound, { SOUND_FILES } from './sound'
 
 /**
- * Place the <audio> elements like the content script does
+ * Create a Sound whose audio objects are recorded
  */
-function placeAudios (): Map<string, HTMLAudioElement> {
+function createSound () {
   const audios = new Map<string, HTMLAudioElement>()
-  for (const name of SOUND_NAMES) {
-    const audio = document.createElement('audio')
-    audio.id = `text-shooting-${name}`
-    audio.play = vi.fn(() => Promise.resolve())
-    audio.pause = vi.fn()
-    document.body.appendChild(audio)
-    audios.set(name, audio)
-  }
-  return audios
+  const sound = new Sound(
+    (file) => `chrome-extension://test${file}`,
+    (src) => {
+      const audio = document.createElement('audio')
+      audio.src = src
+      audio.play = vi.fn(() => Promise.resolve())
+      audio.pause = vi.fn()
+      audios.set(src, audio)
+      return audio
+    }
+  )
+  const audio = (file: string) => audios.get(`chrome-extension://test${file}`)!
+  return { sound, audio, audios }
 }
 
 describe('Sound', () => {
-  test('plays the audio element that matches the name', () => {
-    const audios = placeAudios()
-    const sound = new Sound()
-    sound.play('damage2')
-    expect(audios.get('damage2')!.play).toHaveBeenCalledTimes(1)
-    expect(audios.get('damage1')!.play).not.toHaveBeenCalled()
+  test('creates one audio for each sound effect, without placing it on the page', () => {
+    const { audios } = createSound()
+    expect(audios.size).toBe(Object.keys(SOUND_FILES).length)
+    expect(document.querySelectorAll('audio')).toHaveLength(0)
+  })
+
+  test('plays the audio that matches the name', () => {
+    const { sound, audio } = createSound()
+    sound.play('shot')
+    expect(audio('/sounds/beam.mp3').play).toHaveBeenCalledTimes(1)
+    expect(audio('/sounds/damage1.mp3').play).not.toHaveBeenCalled()
   })
 
   test('restarts the sound from the beginning', () => {
-    const audios = placeAudios()
-    const sound = new Sound()
-    const shot = audios.get('shot')!
-    shot.currentTime = 1.5
-    sound.play('shot')
-    expect(shot.pause).toHaveBeenCalled()
-    expect(shot.currentTime).toBe(0)
+    const { sound, audio } = createSound()
+    const damage = audio('/sounds/damage2.mp3')
+    damage.currentTime = 1.5
+    sound.play('damage2')
+    expect(damage.pause).toHaveBeenCalled()
+    expect(damage.currentTime).toBe(0)
   })
 
-  test('does nothing when the audio element is missing', () => {
-    const sound = new Sound()
-    expect(() => sound.play('start')).not.toThrow()
+  test('dispose() stops every sound', () => {
+    const { sound, audios } = createSound()
+    sound.dispose()
+    audios.forEach((audio) => expect(audio.pause).toHaveBeenCalled())
   })
 })

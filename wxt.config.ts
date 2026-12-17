@@ -10,9 +10,20 @@ export default defineConfig({
     action: {
       default_icon: 'icon/128.png'
     },
+    // The game is loaded only into the tab where the popup's Start button
+    // is pressed, so no host permissions are needed
+    permissions: ['activeTab', 'scripting'],
+    commands: {
+      _execute_action: {
+        suggested_key: {
+          default: 'Alt+Shift+S'
+        }
+      }
+    },
+    // Loaded by the page as <link> and audio, so they must be web accessible
     web_accessible_resources: [
       {
-        resources: ['style.css', 'main.js', 'sounds/*.mp3'],
+        resources: ['style.css', 'sounds/*.mp3'],
         matches: ['<all_urls>']
       }
     ]

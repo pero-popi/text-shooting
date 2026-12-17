@@ -1,3 +1,4 @@
+import { CONTROL_BAR_TAG } from './control-bar'
 import type { Actor } from './loop'
 import Scheduler from './scheduler'
 import type Sound from './sound'
@@ -115,23 +116,39 @@ class Fighter implements Actor {
    * listening to the keyboard and mouse
    */
   start (): void {
+    // Take the focus off the page (for example a search field), so that
+    // nothing on the page reacts while the game is played
+    const focused = document.activeElement
+    if (focused instanceof HTMLElement && focused !== document.body) {
+      focused.blur()
+    }
     document.body.appendChild(this.#node)
     this.#node.classList.remove('is-hide')
     document.body.classList.add('is-active')
-    this.#scheduler.addEventListener(document, 'keydown', (event) => {
+    // Listen on window in the capture phase, before the page and its input
+    // fields, so that Z and X always go to the game while it is being played
+    this.#scheduler.addEventListener(window, 'keydown', (event) => {
+      if (!Fighter.#isGameKey(event)) {
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
       if (event.code === 'KeyZ') {
         this.#attack()
-      } else if (event.code === 'KeyX') {
-        if (!this.hidden) {
-          this.#actions.bomb()
-        }
+      } else if (!this.hidden) {
+        this.#actions.bomb()
       }
-    })
-    this.#scheduler.addEventListener(document, 'keyup', (event) => {
+    }, { capture: true })
+    this.#scheduler.addEventListener(window, 'keyup', (event) => {
+      if (!Fighter.#isGameKey(event)) {
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
       if (event.code === 'KeyZ') {
         this.#cancel()
       }
-    })
+    }, { capture: true })
     this.#scheduler.addEventListener(document, 'mouseover', (event) => this.#setPosition(event))
     this.#scheduler.addEventListener(document, 'mousemove', (event) => this.#setPosition(event))
     this.#scheduler.addEventListener(document, 'mouseout', () => {
@@ -184,6 +201,17 @@ class Fighter implements Actor {
   }
 
   /**
+   * Whether a key is one of the game's keys: Z or X without Ctrl, Alt or
+   * Meta, so that shortcuts such as Ctrl+Z still reach the page
+   * @param event Keyboard event
+   * @returns True for the game's keys
+   */
+  static #isGameKey (event: KeyboardEvent): boolean {
+    return (event.code === 'KeyZ' || event.code === 'KeyX') &&
+      !event.ctrlKey && !event.altKey && !event.metaKey
+  }
+
+  /**
    * Move the element to the mouse position
    */
   #place (): void {
@@ -196,11 +224,18 @@ class Fighter implements Actor {
    * @param event Mouse event
    */
   #setPosition (event: MouseEvent): void {
+    this.#mouseX = event.clientX
+    this.#mouseY = event.clientY
+    // Over the control bar the fighter hides, so the normal cursor can
+    // press the bar's buttons. From outside its shadow root, events inside
+    // the bar have the bar's host element as their target.
+    if (event.target instanceof Element && event.target.localName === CONTROL_BAR_TAG) {
+      this.#node.classList.add('is-hide')
+      return
+    }
     if (this.hidden) {
       this.#node.classList.remove('is-hide')
     }
-    this.#mouseX = event.clientX
-    this.#mouseY = event.clientY
   }
 
   /**

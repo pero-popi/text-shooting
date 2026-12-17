@@ -56,6 +56,8 @@ function advance (ms: number): void {
   }
 }
 
+const barText = (selector: string) => game!.bar.root.querySelector(selector)!.textContent
+
 const key = (type: 'keydown' | 'keyup', code: string) => document.dispatchEvent(new KeyboardEvent(type, { code }))
 
 beforeEach(() => {
@@ -89,7 +91,9 @@ describe('starting', () => {
     const game = createGame()
     expect(game.start()).toBe(true)
     expect(game.state).toMatchObject({ phase: 'playing', score: 0, life: 10, bombs: 3, shotLevel: 1 })
-    expect(document.querySelector('status')!.classList.contains('is-show')).toBe(true)
+    expect(barText('.score span')).toBe('0')
+    expect(barText('.life')).toBe('▃'.repeat(10))
+    expect(barText('.bombs')).toBe('💥💥💥')
     expect(document.querySelectorAll('char')).toHaveLength(20)
     expect(document.querySelector('fighter')).not.toBeNull()
     expect(sound.played).toEqual(['start'])
@@ -97,7 +101,7 @@ describe('starting', () => {
 
   test('the start button starts the game', () => {
     const game = createGame()
-    document.querySelector<HTMLElement>('status start div')!.click()
+    game.bar.startButton.click()
     expect(game.state.phase).toBe('playing')
   })
 
@@ -113,20 +117,22 @@ describe('starting', () => {
     game.start()
     key('keydown', 'KeyZ')
     expect(game.state.score).toBe(1)
-    expect(document.querySelector('point span')!.textContent).toBe('1')
+    expect(barText('.score span')).toBe('1')
     // Like v1.0.0, the shots move (and hit) before the shot sound plays
     expect(sound.played).toEqual(['start', 'damage1', 'shot'])
   })
 })
 
 describe('resetting', () => {
-  test('reset puts the text back and hides the HUD', () => {
+  test('reset puts the text back and keeps the control bar', () => {
     const game = createGame(3)
     game.start()
     expect(game.reset()).toBe(true)
     expect(game.state.phase).toBe('idle')
     expect(document.querySelector('p')!.outerHTML).toBe('<p>あああ</p>')
-    expect(document.querySelector('status')!.className).toBe('')
+    expect(document.querySelectorAll('text-shooting-bar')).toHaveLength(1)
+    expect(game.bar.startButton.disabled).toBe(false)
+    expect(game.bar.resetButton.disabled).toBe(true)
     expect(document.querySelector('fighter')).toBeNull()
     expect(document.body.classList.contains('is-active')).toBe(false)
   })
@@ -134,7 +140,7 @@ describe('resetting', () => {
   test('the reset button resets the game', () => {
     const game = createGame()
     game.start()
-    document.querySelector<HTMLElement>('status reset div')!.click()
+    game.bar.resetButton.click()
     expect(game.state.phase).toBe('idle')
   })
 
@@ -196,7 +202,7 @@ describe('playing', () => {
     advance(520)
     expect(game.state.life).toBe(9)
     expect(game.state.shotLevel).toBe(0)
-    expect(document.querySelector('status')!.classList.contains('is-9')).toBe(true)
+    expect(barText('.life')).toBe('▃'.repeat(9))
     expect(sound.played).toContain('damage2')
   })
 
@@ -255,7 +261,10 @@ describe('game over', () => {
     expect(game.state.phase).toBe('gameover')
     expect(game.state.life).toBe(0)
     expect(document.querySelector('start-text')!.innerHTML).toBe('GAME OVER<br><span>SCORE 3</span>')
-    expect(document.querySelector('status')!.className).toBe('')
+    expect(document.querySelectorAll('text-shooting-bar')).toHaveLength(1)
+    expect(barText('.life')).toBe('')
+    expect(game.bar.startButton.disabled).toBe(true)
+    expect(game.bar.resetButton.disabled).toBe(false)
     expect(document.querySelector('fighter')!.classList.contains('is-hide')).toBe(true)
     expect(sound.played).toContain('dead')
   })
@@ -303,7 +312,7 @@ describe('dispose', () => {
     game.dispose()
     expect(game.activeTasks).toBe(0)
     expect(vi.getTimerCount()).toBe(0)
-    expect(document.querySelectorAll('status, fighter, shot-fighter, shot-enemy, item, start-text, wrap, char')).toHaveLength(0)
+    expect(document.querySelectorAll('text-shooting-bar, fighter, shot-fighter, shot-enemy, item, start-text, wrap, char')).toHaveLength(0)
     expect(document.body.className).toBe('')
 
     const played = sound.played.length
@@ -322,5 +331,151 @@ describe('onStart', () => {
     game.start()
     game.start()
     expect(onStart).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the End button', () => {
+  test.each(['idle', 'playing', 'gameover'] as const)('cleans up everything when pressed while %s', (phase) => {
+    const onEnd = vi.fn()
+    document.body.innerHTML = `<p>${'あ'.repeat(300)}</p>`
+    game = new Game({ measure, sound, random: () => 0.5, onEnd })
+    if (phase !== 'idle') {
+      game.start()
+      key('keydown', 'KeyZ')
+      advance(200)
+    }
+    if (phase === 'gameover') {
+      layout['shot-enemy'] = layout.fighter!
+      advance(5000)
+      expect(game.state.phase).toBe('gameover')
+    }
+    game.bar.endButton.click()
+    expect(onEnd).toHaveBeenCalledTimes(1)
+    expect(game.activeTasks).toBe(0)
+    expect(vi.getTimerCount()).toBe(0)
+    expect(document.querySelectorAll('text-shooting-bar, fighter, shot-fighter, shot-enemy, item, start-text, wrap, char')).toHaveLength(0)
+    expect(document.querySelector('p')!.textContent).toBe('あ'.repeat(300))
+    expect(document.body.className).toBe('')
+  })
+})
+
+describe('keys while playing', () => {
+  /**
+   * Press a key on a target and report whether the page could see it
+   */
+  function press (target: EventTarget, code: string, init: KeyboardEventInit = {}) {
+    const event = new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true, ...init })
+    target.dispatchEvent(event)
+    return event
+  }
+
+  test('starting takes the focus off a search field', () => {
+    const game = createGame(300)
+    document.body.insertAdjacentHTML('beforeend', '<input id="search">')
+    const input = document.querySelector<HTMLInputElement>('#search')!
+    input.focus()
+    expect(document.activeElement).toBe(input)
+    game.start()
+    expect(document.activeElement).not.toBe(input)
+  })
+
+  test('Z in a focused input fires a shot, and the input never sees the key', () => {
+    const game = createGame(300)
+    document.body.insertAdjacentHTML('beforeend', '<input id="search">')
+    const input = document.querySelector<HTMLInputElement>('#search')!
+    const seenByPage = vi.fn()
+    input.addEventListener('keydown', seenByPage)
+    game.start()
+    input.focus()
+    const event = press(input, 'KeyZ')
+    expect(event.defaultPrevented).toBe(true)
+    expect(seenByPage).not.toHaveBeenCalled()
+    expect(sound.played).toContain('shot')
+  })
+
+  test('X in a focused input uses a bomb, and the input never sees the key', () => {
+    const game = createGame()
+    document.body.insertAdjacentHTML('beforeend', '<input id="search">')
+    const input = document.querySelector<HTMLInputElement>('#search')!
+    game.start()
+    input.focus()
+    expect(press(input, 'KeyX').defaultPrevented).toBe(true)
+    expect(game.state.bombs).toBe(2)
+  })
+
+  test.each(['ctrlKey', 'metaKey', 'altKey'] as const)('Z with %s is left to the page', (modifier) => {
+    const game = createGame(300)
+    game.start()
+    const event = press(document.body, 'KeyZ', { [modifier]: true })
+    expect(event.defaultPrevented).toBe(false)
+    expect(sound.played).not.toContain('shot')
+  })
+
+  test('other keys are left to the page', () => {
+    const game = createGame()
+    game.start()
+    expect(press(document.body, 'KeyS', { shiftKey: true }).defaultPrevented).toBe(false)
+    expect(game.state.phase).toBe('playing')
+  })
+
+  test('while waiting, Z, X, Shift+S and Shift+R are left to the page', () => {
+    const game = createGame()
+    for (const [code, shiftKey] of [['KeyZ', false], ['KeyX', false], ['KeyS', true], ['KeyR', true]] as const) {
+      expect(press(document.body, code, { shiftKey }).defaultPrevented).toBe(false)
+    }
+    expect(game.state.phase).toBe('idle')
+  })
+
+  test('after game over, Z and X are left to the page', () => {
+    const game = createGame()
+    game.start()
+    layout['shot-enemy'] = layout.fighter!
+    advance(5000)
+    expect(game.state.phase).toBe('gameover')
+    expect(press(document.body, 'KeyZ').defaultPrevented).toBe(false)
+    expect(press(document.body, 'KeyX').defaultPrevented).toBe(false)
+  })
+
+  test('after End, Z and X are left to the page', () => {
+    const game = createGame()
+    game.start()
+    game.end()
+    expect(press(document.body, 'KeyZ').defaultPrevented).toBe(false)
+    expect(press(document.body, 'KeyX').defaultPrevented).toBe(false)
+  })
+})
+
+describe('the mouse over the control bar', () => {
+  const move = (target: EventTarget, type = 'mousemove') =>
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 50, clientY: 60 }))
+
+  test('hides the fighter, and it comes back outside the bar', () => {
+    const game = createGame(300)
+    game.start()
+    const fighter = document.querySelector('fighter')!
+    move(game.bar.host, 'mouseover')
+    move(game.bar.host)
+    expect(fighter.classList.contains('is-hide')).toBe(true)
+    move(document.querySelector('p')!, 'mouseover')
+    expect(fighter.classList.contains('is-hide')).toBe(false)
+  })
+
+  test('the fighter neither fires nor takes damage while hidden over the bar', () => {
+    const game = createGame(300)
+    game.start()
+    move(game.bar.host)
+    key('keydown', 'KeyZ')
+    expect(sound.played).not.toContain('shot')
+    layout['shot-enemy'] = layout.fighter!
+    advance(2000)
+    expect(game.state.life).toBe(10)
+  })
+
+  test('the bar buttons still work while playing', () => {
+    const game = createGame()
+    game.start()
+    move(game.bar.host)
+    game.bar.resetButton.click()
+    expect(game.state.phase).toBe('idle')
   })
 })

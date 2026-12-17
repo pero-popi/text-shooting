@@ -1,30 +1,41 @@
 /**
- * Names of the sound effects. Each one matches an <audio> element with the
- * ID `text-shooting-<name>` that the content script places on the page.
+ * Sound effects and their files
  */
-export const SOUND_NAMES = ['shot', 'damage1', 'damage2', 'bom', 'item', 'start', 'dead'] as const
-export type SoundName = typeof SOUND_NAMES[number]
+export const SOUND_FILES = {
+  shot: '/sounds/beam.mp3',
+  damage1: '/sounds/damage1.mp3',
+  damage2: '/sounds/damage2.mp3',
+  bom: '/sounds/bom.mp3',
+  item: '/sounds/item.mp3',
+  start: '/sounds/start.mp3',
+  dead: '/sounds/dead.mp3'
+} as const
+
+export type SoundName = keyof typeof SOUND_FILES
+export type SoundFile = typeof SOUND_FILES[SoundName]
 
 /**
- * Plays the game's sound effects
+ * Plays the game's sound effects. The audio is kept here and never placed
+ * on the page, so there is nothing to remove from the page afterwards.
  * @public
  */
 class Sound {
   /**
-   * Audio elements by name
+   * Audio by name
    */
   #audios = new Map<SoundName, HTMLAudioElement>()
 
   /**
-   * Collect the <audio> elements once
-   * @param root Document that holds the audio elements
+   * Create the audio once
+   * @param url Turns a file path into a URL the page can load
+   * @param createAudio Creates an audio object
    */
-  constructor (root: Document = document) {
-    for (const name of SOUND_NAMES) {
-      const audio = root.getElementById(`text-shooting-${name}`)
-      if (audio instanceof HTMLAudioElement) {
-        this.#audios.set(name, audio)
-      }
+  constructor (
+    url: (file: SoundFile) => string = (file) => browser.runtime.getURL(file),
+    createAudio: (src: string) => HTMLAudioElement = (src) => new Audio(src)
+  ) {
+    for (const [name, file] of Object.entries(SOUND_FILES) as [SoundName, SoundFile][]) {
+      this.#audios.set(name, createAudio(url(file)))
     }
   }
 
@@ -40,6 +51,13 @@ class Sound {
     audio.pause()
     audio.currentTime = 0
     audio.play()
+  }
+
+  /**
+   * Stop every sound
+   */
+  dispose (): void {
+    this.#audios.forEach((audio) => audio.pause())
   }
 }
 
