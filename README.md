@@ -1,99 +1,102 @@
-# text-shooting
-WebサイトがシューティングゲームになるChrome 拡張機能です。  
-ページ内のテキストが攻撃してくるので、避けながらテキストを破壊していきます。
+# Text Shooting
 
-## インストール方法
+A Chrome extension that turns any web page into a shooting game.
+The text on the page attacks you. Dodge its shots and destroy the text.
 
-### Releases からインストールする
-1. [Releases](https://github.com/pero-popi/text-shooting/releases) から最新の zip ファイル（`text-shooting-<バージョン>-chrome.zip`）をダウンロードし、展開します。
-2. Chrome拡張機能ページを開きます。  
+## Install
+
+### From GitHub Releases
+1. Download the latest zip file (`text-shooting-<version>-chrome.zip`) from [Releases](https://github.com/pero-popi/text-shooting/releases) and unzip it.
+2. Open Chrome's extensions page:
    ```chrome://extensions/```
-3. 右上の「デベロッパーモード」をオンにします。
-4. 「パッケージ化されていない拡張機能を読み込む」をクリックします。
-5. 展開したフォルダを選択し、拡張機能を有効にします。
+3. Turn on "Developer mode" at the top right.
+4. Click "Load unpacked".
+5. Select the unzipped folder and make sure the extension is turned on.
 
-### 自分でビルドしてインストールする
-1. 下の「開発」の手順で `npm install` と `npm run build` を実行します。
-2. 上の手順 2〜5 で、`.output/chrome-mv3` フォルダを選択します。
+### Build it yourself
+1. Run `npm install` and `npm run build` as shown in "Development" below.
+2. Follow steps 2–5 above and select the `.output/chrome-mv3` folder.
 
-## 開発
+## Development
 
-[WXT](https://wxt.dev/) でビルドしています。Node.js 22 以上が必要です。
+Built with [WXT](https://wxt.dev/). Requires Node.js 22 or later.
 
 ```sh
-npm install      # 依存パッケージのインストール
-npm run dev      # 開発用の Chrome を起動し、変更を自動で反映
-npm run build    # .output/chrome-mv3 にビルド
-npm run zip      # 配布用の zip を .output に作成
-npm run lint     # ESLint・型チェック・stylelint
-npm run test     # 単体テスト（Vitest）
-npm run icons    # assets/icon の SVG からアイコンの PNG を、store/promo-tile.svg からプロモーション画像を書き出す
-npm run sounds   # scripts/build-sounds.mjs で効果音（WAV）を合成して書き出す
+npm install      # Install dependencies
+npm run dev      # Start a development Chrome that reloads on changes
+npm run build    # Build into .output/chrome-mv3
+npm run zip      # Make the zip for distribution in .output
+npm run lint     # ESLint, type check and stylelint
+npm run test     # Unit tests (Vitest)
+npm run icons    # Write the icon PNGs from assets/icon and the promo tile from store/promo-tile.svg
+npm run sounds   # Synthesize the sound effects (WAV) with scripts/build-sounds.mjs
 ```
 
-## 遊び方
+Materials for the Chrome Web Store are in [store/](store/). The privacy policy is [PRIVACY.md](PRIVACY.md).
 
-Chrome の表示言語が日本語なら日本語、それ以外の言語なら英語で表示されます。
+## How to play
 
-### ゲームの始め方
-1. 遊びたいページで、ツールバーの拡張機能アイコンをクリックします（ショートカット Alt＋Shift＋S でも開けます）。
-2. ポップアップの［このページで遊ぶ］（または Enter キー）を押すと、ページが少し暗くなって中央に開始画面が、右下にコントロールバーが表示されます。
-3. 開始画面の［ゲーム開始］（または Enter キー）を押すと、ゲームが始まります。
+The game is shown in Japanese if Chrome's display language is Japanese, and in English otherwise.
 
-初めて遊ぶときは、開始画面で自機の絵文字を 8 個から選べます。選ばずに始めると ✈️ で遊べます。  
-開始画面が出ている間も、ページのスクロールや入力欄への入力はそのままできます。  
-ゲームは［このページで遊ぶ］を押したタブだけで動き、それ以外のページには何も読み込みません。  
-ショートカットのキーは `chrome://extensions/shortcuts` で変更できます。
+### Starting a game
+1. On the page you want to play, click the extension's icon in the toolbar (or press Alt+Shift+S).
+2. Press "Play on this page" in the popup (or the Enter key). The page dims a little, a start screen appears in the middle, and the control bar appears at the bottom right.
+3. Press "Start game" on the start screen (or the Enter key) to begin.
 
-### ゲームオーバー
-ライフがなくなると、画面中央に「GAME OVER」とスコアが表示されます。  
-［もう一度遊ぶ］（または Enter キー）か、コントロールバーの［リセット］を押すと、ページが元に戻り、開始画面に戻ります。
+The first time you play, you can choose your ship from 8 emoji on the start screen. If you start without choosing, you play as ✈️.  
+While the start screen is shown, you can still scroll the page and type in text fields.  
+The game runs only in the tab where you pressed "Play on this page". Nothing is loaded into other pages.  
+You can change the shortcut at `chrome://extensions/shortcuts`.
 
-### コントロールバー
-右下に表示され、スコア・ライフ（ゲージと「7/10」のような数字、残り 3 以下で赤くなります）・ボムの数と、次に押すボタンの案内が出ます。
-- **リセット**  
-ゲームを止めて、ページを元に戻し、開始画面に戻ります。
-- **音 ON / 音 OFF**  
-効果音の ON/OFF を切り替えます。  
-最初は OFF です。設定は次回も引き継がれます。
-- **終了**  
-ゲームを終わり、コントロールバーも消します。
-- **自機の絵文字**（右上）  
-自機の絵文字を選び直します。プレイ中でも変えられます。  
-選んだ絵文字は次回も引き継がれます。
+### Game over
+When you run out of life, "GAME OVER" and your score appear in the middle of the screen.  
+Press "Play again" (or the Enter key), or "Reset" on the control bar, to restore the page and return to the start screen.
 
-### 操作方法
-- **移動**  
-マウス
-- **ショット**  
-Z キー  
-押している間、連射します。
-- **ボム**  
-X キー  
-画面内のテキストと敵の弾をすべて破壊します。ボムで破壊したテキストは、スコアになりません。
+### Control bar
+Shown at the bottom right. It shows your score, your life (a gauge and a number such as "7/10", which turns red at 3 or less), your bombs, and a hint for what to press next.
+- **Reset**  
+Stops the game, restores the page and returns to the start screen.
+- **Sound on / Sound off**  
+Turns sound effects on or off.  
+Off at first. Your choice is remembered.
+- **End**  
+Ends the game and removes the control bar.
+- **Ship emoji** (top right)  
+Choose your ship again. You can change it while playing.  
+Your choice is remembered.
 
-### アイテム（テキストを 200 個破壊するごとに出現）
+### Controls
+- **Move**  
+Mouse
+- **Shot**  
+Z key  
+Hold to keep firing.
+- **Bomb**  
+X key  
+Destroys all text and enemy shots on the screen. Text destroyed by a bomb does not count toward your score.
+
+### Items (one appears every 200 characters destroyed)
 - ❤️  
-ライフが 1 つ回復します。
+Restores 1 life.
 - 💥  
-ボムが 1 つ増えます。
+Adds 1 bomb.
 - ⚡  
-ショットが 1 段階強くなります。  
-最大 2 段階
+Powers up your shot by 1 level.  
+Up to 2 levels
 
-### ステータス
+### Status
 - **SCORE**  
-破壊したテキストの数
-- **ライフ**  
-敵の弾に当たると 1 つ減り、ショットも 1 段階弱くなります。  
-最大 10 個
-- **ボム**  
-ボムを使える回数
+Number of characters destroyed
+- **Life**  
+When an enemy shot hits you, you lose 1 and your shot drops 1 level.  
+Up to 10
+- **Bombs**  
+Bombs left
 
-### その他
-- プレイ中は、入力欄にフォーカスがあっても、Z キーと X キーがゲームの操作になります。
-- 弾は、撃ったときのテキストの位置で当たります。スクロール中に撃った弾は、動いたテキストには当たりません。
-- スクロールしたあと、新しく画面に入ったテキストは、マウスホイールを止めて少しすると敵になります。
-- iframe の中のテキストは、敵になりません。
-- iframe、コントロールバー、画面中央のパネルの上では、自機が消えて撃てなくなります。
-- ページを移動したり再読み込みしたりすると、ゲームは終わります。もう一度ポップアップの［このページで遊ぶ］を押してください。
+### Notes
+- While playing, the Z and X keys control the game, even when a text field has focus.
+- Shots hit text where it was when they were fired. Shots fired while scrolling miss text that has moved.
+- After you scroll, text that comes into view becomes an enemy shortly after the mouse wheel stops.
+- Text inside iframes does not become an enemy.
+- Over iframes, the control bar and the panel in the middle of the screen, your ship disappears and cannot fire.
+- Moving to another page or reloading ends the game. Press "Play on this page" again.
