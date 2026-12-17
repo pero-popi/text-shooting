@@ -1,0 +1,241 @@
+import type { Actor } from './loop'
+import Scheduler from './scheduler'
+import type Sound from './sound'
+
+/**
+ * Time between shots while Z is held, in milliseconds
+ */
+const SHOT_INTERVAL = 100
+
+/**
+ * How long the damage effect is shown, in milliseconds
+ */
+const DAMAGE_EFFECT = 300
+
+/**
+ * What the fighter asks the game to do
+ */
+export type FighterActions = {
+  /** Fire one round of shots */
+  fire: () => void
+  /** Use a bomb */
+  bomb: () => void
+}
+
+/**
+ * The player's fighter. It follows the mouse, fires while Z is held and
+ * uses a bomb on X. It owns its keyboard and mouse listeners and its timers,
+ * so stop() and remove() leave nothing running.
+ * @public
+ */
+class Fighter implements Actor {
+  /**
+   * Element
+   */
+  #node: HTMLElement
+
+  /**
+   * Listeners and timers of this fighter
+   */
+  #scheduler = new Scheduler()
+
+  /**
+   * Sound effects
+   */
+  #sound: Sound
+
+  /**
+   * What the fighter asks the game to do
+   */
+  #actions: FighterActions
+
+  /**
+   * Mouse X position
+   */
+  #mouseX: number
+
+  /**
+   * Mouse Y position
+   */
+  #mouseY: number
+
+  /**
+   * Whether Z is held and the fighter is firing
+   */
+  #isAttack = false
+
+  /**
+   * Timer of the next shot
+   */
+  #shotTimer: ReturnType<typeof setTimeout> | undefined
+
+  /**
+   * Timer that ends the damage effect
+   */
+  #damageTimer: ReturnType<typeof setTimeout> | undefined
+
+  /**
+   * @constructor
+   * @param sound Sound effects
+   * @param actions What the fighter asks the game to do
+   * @param mouseX Mouse X position
+   * @param mouseY Mouse Y position
+   */
+  constructor (sound: Sound, actions: FighterActions, mouseX: number, mouseY: number) {
+    this.#sound = sound
+    this.#actions = actions
+    this.#mouseX = mouseX
+    this.#mouseY = mouseY
+    this.#node = document.createElement('fighter')
+  }
+
+  /**
+   * Element
+   */
+  get node (): HTMLElement {
+    return this.#node
+  }
+
+  /**
+   * Whether the fighter is hidden (mouse outside the page, or game over)
+   */
+  get hidden (): boolean {
+    return this.#node.classList.contains('is-hide')
+  }
+
+  /**
+   * Number of listeners and timers still active
+   */
+  get activeTasks (): number {
+    return this.#scheduler.size
+  }
+
+  /**
+   * Put the fighter on the page at the mouse position and start
+   * listening to the keyboard and mouse
+   */
+  start (): void {
+    document.body.appendChild(this.#node)
+    this.#node.classList.remove('is-hide')
+    document.body.classList.add('is-active')
+    this.#scheduler.addEventListener(document, 'keydown', (event) => {
+      if (event.code === 'KeyZ') {
+        this.#attack()
+      } else if (event.code === 'KeyX') {
+        if (!this.hidden) {
+          this.#actions.bomb()
+        }
+      }
+    })
+    this.#scheduler.addEventListener(document, 'keyup', (event) => {
+      if (event.code === 'KeyZ') {
+        this.#cancel()
+      }
+    })
+    this.#scheduler.addEventListener(document, 'mouseover', (event) => this.#setPosition(event))
+    this.#scheduler.addEventListener(document, 'mousemove', (event) => this.#setPosition(event))
+    this.#scheduler.addEventListener(document, 'mouseout', () => {
+      this.#node.classList.add('is-hide')
+    })
+    this.#place()
+  }
+
+  /**
+   * Follow the mouse (called every frame)
+   * @returns Always true; the fighter stays until the game removes it
+   */
+  update (): boolean {
+    this.#place()
+    return true
+  }
+
+  /**
+   * Show the damage effect
+   * @returns False if the fighter is hidden and takes no damage
+   */
+  damage (): boolean {
+    if (this.hidden) {
+      return false
+    }
+    this.#scheduler.clearTimeout(this.#damageTimer)
+    this.#node.classList.add('is-damage')
+    this.#damageTimer = this.#scheduler.setTimeout(() => {
+      this.#node.classList.remove('is-damage')
+    }, DAMAGE_EFFECT)
+    return true
+  }
+
+  /**
+   * Stop listening and firing, and hide the fighter (game over)
+   */
+  stop (): void {
+    this.#scheduler.clear()
+    this.#isAttack = false
+    this.#node.classList.add('is-hide')
+    document.body.classList.remove('is-active')
+  }
+
+  /**
+   * Stop everything and take the fighter off the page
+   */
+  remove (): void {
+    this.stop()
+    this.#node.remove()
+  }
+
+  /**
+   * Move the element to the mouse position
+   */
+  #place (): void {
+    this.#node.style.top = this.#mouseY - (this.#node.clientWidth / 2) + 'px'
+    this.#node.style.left = this.#mouseX - (this.#node.clientHeight / 2) + 'px'
+  }
+
+  /**
+   * Track the mouse and show the fighter again
+   * @param event Mouse event
+   */
+  #setPosition (event: MouseEvent): void {
+    if (this.hidden) {
+      this.#node.classList.remove('is-hide')
+    }
+    this.#mouseX = event.clientX
+    this.#mouseY = event.clientY
+  }
+
+  /**
+   * Start firing
+   */
+  #attack (): void {
+    if (!this.#isAttack) {
+      this.#isAttack = true
+      this.#shot()
+    }
+  }
+
+  /**
+   * Fire once, then again after the shot interval while Z is held
+   */
+  #shot (): void {
+    if (this.hidden) {
+      return
+    }
+    this.#actions.fire()
+    this.#sound.play('shot')
+    if (this.#isAttack) {
+      this.#shotTimer = this.#scheduler.setTimeout(() => {
+        this.#shot()
+      }, SHOT_INTERVAL)
+    }
+  }
+
+  /**
+   * Stop firing
+   */
+  #cancel (): void {
+    this.#scheduler.clearTimeout(this.#shotTimer)
+    this.#isAttack = false
+  }
+}
+
+export default Fighter
