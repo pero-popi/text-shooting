@@ -1,0 +1,134 @@
+{
+  "extName": {
+    "message": "Text Shooting"
+  },
+  "extDescription": {
+    "message": "Every character is text! The text on the web page attacks you. Dodge its shots and destroy it in this shooting game."
+  },
+  "start": {
+    "message": "Start"
+  },
+  "reset": {
+    "message": "Reset"
+  },
+  "end": {
+    "message": "End"
+  },
+  "cannotPlay": {
+    "message": "You can't play on this page"
+  },
+  "howToStart": {
+    "message": "How to start"
+  },
+  "howToStartText": {
+    "message": "Press Start (or the Enter key) to show the control bar on this tab."
+  },
+  "shortcutNote": {
+    "message": "You can also open this window with Alt+Shift+S (change it at chrome://extensions/shortcuts)."
+  },
+  "controlBar": {
+    "message": "Control bar"
+  },
+  "startText": {
+    "message": "Starts the game."
+  },
+  "resetText": {
+    "message": "Stops the game and restores the page."
+  },
+  "endText": {
+    "message": "Ends the game and removes the control bar."
+  },
+  "soundText": {
+    "message": "Turns sound effects on or off."
+  },
+  "soundNote": {
+    "message": "Off at first. Your choice is remembered."
+  },
+  "controls": {
+    "message": "Controls"
+  },
+  "move": {
+    "message": "Move"
+  },
+  "moveText": {
+    "message": "Mouse"
+  },
+  "shot": {
+    "message": "Shot"
+  },
+  "shotText": {
+    "message": "Z key"
+  },
+  "shotNote": {
+    "message": "Hold to keep firing."
+  },
+  "bomb": {
+    "message": "Bomb"
+  },
+  "bombText": {
+    "message": "X key"
+  },
+  "bombNote": {
+    "message": "Destroys all text and enemy shots on the screen. Text destroyed by a bomb does not count toward your score."
+  },
+  "items": {
+    "message": "Items"
+  },
+  "itemsNote": {
+    "message": "Appears every 200 characters destroyed"
+  },
+  "lifeItemText": {
+    "message": "Restores 1 life."
+  },
+  "bombItemText": {
+    "message": "Adds 1 bomb."
+  },
+  "powerItemText": {
+    "message": "Powers up your shot by 1 level."
+  },
+  "powerItemNote": {
+    "message": "Up to 2 levels"
+  },
+  "status": {
+    "message": "Status"
+  },
+  "scoreText": {
+    "message": "Number of characters destroyed"
+  },
+  "lifeText": {
+    "message": "Life. When an enemy shot hits you, you lose 1 and your shot drops 1 level."
+  },
+  "lifeNote": {
+    "message": "Up to 10"
+  },
+  "bombsText": {
+    "message": "Bombs left"
+  },
+  "notes": {
+    "message": "Notes"
+  },
+  "noteKeys": {
+    "message": "While playing, the Z and X keys control the game, even in text fields."
+  },
+  "noteHit": {
+    "message": "Shots hit text where it was when they were fired. Shots fired while scrolling miss text that has moved."
+  },
+  "noteScroll": {
+    "message": "After you scroll, text that comes into view becomes an enemy shortly after the mouse wheel stops."
+  },
+  "noteIframe": {
+    "message": "Text inside iframes does not become an enemy."
+  },
+  "noteHide": {
+    "message": "Over iframes and the control bar, your ship disappears and cannot fire."
+  },
+  "noteReload": {
+    "message": "Moving to another page or reloading ends the game. Press Start again."
+  },
+  "sound": {
+    "message": "Sound"
+  },
+  "soundTitle": {
+    "message": "Sound on/off"
+  }
+}

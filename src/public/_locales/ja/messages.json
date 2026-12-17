@@ -1,0 +1,134 @@
+{
+  "extName": {
+    "message": "テキストシューティング"
+  },
+  "extDescription": {
+    "message": "登場するキャラクターは、すべてテキスト！ Web ページのテキストが攻撃してくるので、よけながら破壊していくシューティングゲームです。"
+  },
+  "start": {
+    "message": "開始"
+  },
+  "reset": {
+    "message": "リセット"
+  },
+  "end": {
+    "message": "終了"
+  },
+  "cannotPlay": {
+    "message": "このページでは遊べません"
+  },
+  "howToStart": {
+    "message": "ゲームの始め方"
+  },
+  "howToStartText": {
+    "message": "［開始］（または Enter キー）を押すと、このタブにコントロールバーが表示されます。"
+  },
+  "shortcutNote": {
+    "message": "ショートカット Alt＋Shift＋S でも、この画面を開けます（chrome://extensions/shortcuts で変更できます）。"
+  },
+  "controlBar": {
+    "message": "コントロールバー"
+  },
+  "startText": {
+    "message": "ゲームを始めます。"
+  },
+  "resetText": {
+    "message": "ゲームを止めて、ページを元に戻します。"
+  },
+  "endText": {
+    "message": "ゲームを終わり、コントロールバーも消します。"
+  },
+  "soundText": {
+    "message": "効果音の ON/OFF を切り替えます。"
+  },
+  "soundNote": {
+    "message": "最初は OFF です。設定は次回も引き継がれます。"
+  },
+  "controls": {
+    "message": "操作方法"
+  },
+  "move": {
+    "message": "移動"
+  },
+  "moveText": {
+    "message": "マウス"
+  },
+  "shot": {
+    "message": "ショット"
+  },
+  "shotText": {
+    "message": "Z キー"
+  },
+  "shotNote": {
+    "message": "押している間、連射します。"
+  },
+  "bomb": {
+    "message": "ボム"
+  },
+  "bombText": {
+    "message": "X キー"
+  },
+  "bombNote": {
+    "message": "画面内のテキストと敵の弾をすべて破壊します。ボムで破壊したテキストは、スコアになりません。"
+  },
+  "items": {
+    "message": "アイテム"
+  },
+  "itemsNote": {
+    "message": "テキストを 200 個破壊するごとに出現"
+  },
+  "lifeItemText": {
+    "message": "ライフが 1 つ回復します。"
+  },
+  "bombItemText": {
+    "message": "ボムが 1 つ増えます。"
+  },
+  "powerItemText": {
+    "message": "ショットが 1 段階強くなります。"
+  },
+  "powerItemNote": {
+    "message": "最大 2 段階"
+  },
+  "status": {
+    "message": "ステータス"
+  },
+  "scoreText": {
+    "message": "破壊したテキストの数"
+  },
+  "lifeText": {
+    "message": "ライフ。敵の弾に当たると 1 つ減り、ショットも 1 段階弱くなります。"
+  },
+  "lifeNote": {
+    "message": "最大 10 個"
+  },
+  "bombsText": {
+    "message": "ボムを使える回数"
+  },
+  "notes": {
+    "message": "その他"
+  },
+  "noteKeys": {
+    "message": "プレイ中は、入力欄にフォーカスがあっても、Z キーと X キーがゲームの操作になります。"
+  },
+  "noteHit": {
+    "message": "弾は、撃ったときのテキストの位置で当たります。スクロール中に撃った弾は、動いたテキストには当たりません。"
+  },
+  "noteScroll": {
+    "message": "スクロールしたあと、新しく画面に入ったテキストは、マウスホイールを止めて少しすると敵になります。"
+  },
+  "noteIframe": {
+    "message": "iframe の中のテキストは、敵になりません。"
+  },
+  "noteHide": {
+    "message": "iframe とコントロールバーの上では、自機が消えて撃てなくなります。"
+  },
+  "noteReload": {
+    "message": "ページを移動したり再読み込みしたりすると、ゲームは終わります。もう一度［開始］を押してください。"
+  },
+  "sound": {
+    "message": "サウンド"
+  },
+  "soundTitle": {
+    "message": "サウンド ON/OFF"
+  }
+}

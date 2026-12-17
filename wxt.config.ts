@@ -5,8 +5,10 @@ export default defineConfig({
   srcDir: 'src',
   publicDir: 'src/public',
   manifest: {
-    name: 'テキストシューティング',
-    description: '登場キャラクターは全てテキスト！Webページのテキストが攻撃してくるので、避けながら破壊していくChrome拡張機能のシューティングゲームです。',
+    // Text for each language is in src/public/_locales
+    default_locale: 'en',
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
     action: {
       default_icon: 'icon/128.png'
     },

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { useLanguage } from '../../test/setup-i18n'
 import ControlBar, { CONTROL_BAR_TAG } from './control-bar'
 import { createInitialState, startGame, type GameState } from './state'
 
@@ -25,6 +26,14 @@ describe('ControlBar', () => {
   test('has Start, Reset and End buttons', () => {
     const bar = new ControlBar()
     expect([bar.startButton, bar.resetButton, bar.endButton].map((button) => button.textContent)).toEqual(['開始', 'リセット', '終了'])
+  })
+
+  test('in English, the buttons are Start, Reset and End', () => {
+    useLanguage('en')
+    const bar = new ControlBar()
+    expect([bar.startButton, bar.resetButton, bar.endButton].map((button) => button.textContent)).toEqual(['Start', 'Reset', 'End'])
+    expect(bar.soundButton.getAttribute('aria-label')).toBe('Sound')
+    expect(bar.soundButton.title).toBe('Sound on/off')
   })
 
   test('has its styles inside the shadow root', () => {

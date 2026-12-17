@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /**
  * What the popup needs from the browser. main.ts builds this from the
  * extension API; tests replace it.
@@ -10,11 +12,6 @@ export type Injector = {
   /** Run a script file in the extension's isolated world */
   runFile: (tabId: number, file: '/game.js') => Promise<void>
 }
-
-/**
- * Message shown when the game cannot be loaded into the tab
- */
-export const CANNOT_PLAY_MESSAGE = 'このページでは遊べません'
 
 /**
  * WordPress replaces emoji with images, which would break the game's emoji.
@@ -66,7 +63,7 @@ export function setupPopup (root: Document, injector: Injector, close: () => voi
       close()
       return
     }
-    message.textContent = CANNOT_PLAY_MESSAGE
+    message.textContent = t('cannotPlay')
     message.hidden = false
     button.disabled = false
   })

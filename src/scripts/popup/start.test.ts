@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { CANNOT_PLAY_MESSAGE, disableWordPressEmoji, setupPopup, startGameInTab, type Injector } from './start'
+import { useLanguage } from '../../test/setup-i18n'
+import { disableWordPressEmoji, setupPopup, startGameInTab, type Injector } from './start'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -87,7 +88,24 @@ describe('setupPopup', () => {
     await settle()
     expect(close).not.toHaveBeenCalled()
     expect(message.hidden).toBe(false)
-    expect(message.textContent).toBe(CANNOT_PLAY_MESSAGE)
+    expect(message.textContent).toBe('このページでは遊べません')
+    expect(button.disabled).toBe(false)
+  })
+
+  test('in English, it says so in English', async () => {
+    useLanguage('en')
+    const { button, message } = popup()
+    const close = vi.fn()
+    setupPopup(document, injector({
+      runFile: async () => {
+        throw new Error('Cannot access contents of the page')
+      }
+    }), close)
+    button.click()
+    await settle()
+    expect(close).not.toHaveBeenCalled()
+    expect(message.hidden).toBe(false)
+    expect(message.textContent).toBe("You can't play on this page")
     expect(button.disabled).toBe(false)
   })
 })

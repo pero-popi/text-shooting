@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import styles from './control-bar.css?inline'
 import { RULES, type GameState } from './state'
 
@@ -74,12 +75,12 @@ class ControlBar {
     score.appendChild(this.#score)
     this.#bombs = ControlBar.#element('div', 'bombs')
     const buttons = ControlBar.#element('div', 'buttons')
-    this.startButton = ControlBar.#button('開始', 'start')
-    this.resetButton = ControlBar.#button('リセット', 'reset')
-    this.endButton = ControlBar.#button('終了', 'end')
+    this.startButton = ControlBar.#button(t('start'), 'start')
+    this.resetButton = ControlBar.#button(t('reset'), 'reset')
+    this.endButton = ControlBar.#button(t('end'), 'end')
     this.soundButton = ControlBar.#button('', 'sound')
-    this.soundButton.setAttribute('aria-label', 'サウンド')
-    this.soundButton.title = 'サウンド ON/OFF'
+    this.soundButton.setAttribute('aria-label', t('sound'))
+    this.soundButton.title = t('soundTitle')
     buttons.append(this.startButton, this.resetButton, this.endButton, this.soundButton)
     bar.append(this.#life, score, this.#bombs, buttons)
     this.root.appendChild(bar)

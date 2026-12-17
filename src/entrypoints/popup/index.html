@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,7 @@
       font-size: 12px;
       margin-bottom: 5px;
     }
-    h2 span {
+    h2 .sub {
       font-size: 9px;
       font-weight: normal;
     }
@@ -47,7 +47,7 @@
       font-size: 12px;
       margin-bottom: 5px;
     }
-    dd span {
+    dd .sub {
       font-size: 9px;
     }
     label {
@@ -83,56 +83,57 @@
   </style>
 </head>
 <body>
-  <h1>テキストシューティング</h1>
-  <button id="start" type="button" autofocus>開始</button>
+  <h1 data-i18n="extName"></h1>
+  <button id="start" type="button" autofocus data-i18n="start"></button>
   <p id="message" hidden></p>
-  <h2>ゲームの始め方</h2>
-  <p>［開始］（または Enter キー）を押すと、このタブにコントロールバーが表示されます。</p>
-  <p class="note">ショートカット [Alt] + [Shift] + [S] でも、この画面を開けます（chrome://extensions/shortcuts で変更できます）。</p>
-  <h2>コントロールバー</h2>
+  <h2 data-i18n="howToStart"></h2>
+  <p data-i18n="howToStartText"></p>
+  <p class="note" data-i18n="shortcutNote"></p>
+  <h2 data-i18n="controlBar"></h2>
   <dl>
-    <dt>開始</dt>
-    <dd>ゲームを始めます</dd>
-    <dt>リセット</dt>
-    <dd>ゲームを止めて、ページを元に戻します</dd>
-    <dt>終了</dt>
-    <dd>ゲームを終わり、バーも消します</dd>
+    <dt data-i18n="start"></dt>
+    <dd data-i18n="startText"></dd>
+    <dt data-i18n="reset"></dt>
+    <dd data-i18n="resetText"></dd>
+    <dt data-i18n="end"></dt>
+    <dd data-i18n="endText"></dd>
     <dt>🔇/🔊</dt>
-    <dd>効果音の ON/OFF を切り替えます（最初は OFF です。設定は次回も引き継がれます）</dd>
+    <dd><span data-i18n="soundText"></span><br><span class="sub" data-i18n="soundNote"></span></dd>
   </dl>
-  <h2>プレイヤーの操作方法</h2>
+  <h2 data-i18n="controls"></h2>
   <dl>
-    <dt>移動</dt>
-    <dd>マウス</dd>
-    <dt>ショット</dt>
-    <dd>[Z]キー</dd>
-    <dt>ボム</dt>
-    <dd>[X]キー<br><span>(画面内のテキストと弾を全て<br>破壊します)</span></dd>
+    <dt data-i18n="move"></dt>
+    <dd data-i18n="moveText"></dd>
+    <dt data-i18n="shot"></dt>
+    <dd><span data-i18n="shotText"></span><br><span class="sub" data-i18n="shotNote"></span></dd>
+    <dt data-i18n="bomb"></dt>
+    <dd><span data-i18n="bombText"></span><br><span class="sub" data-i18n="bombNote"></span></dd>
   </dl>
-  <h2>アイテム <span>(テキストを200個破壊ごとに出現)</span></h2>
+  <h2><span data-i18n="items"></span> <span class="sub" data-i18n="itemsNote"></span></h2>
   <dl>
     <dt>🏥</dt>
-    <dd>ライフが1つ回復</dd>
+    <dd data-i18n="lifeItemText"></dd>
     <dt>💥</dt>
-    <dd>ボムが1つ回復</dd>
+    <dd data-i18n="bombItemText"></dd>
     <dt>🆙</dt>
-    <dd>ショットが1段階UP<br><span>(最大2段階までUP可能)</span></dd>
+    <dd><span data-i18n="powerItemText"></span><br><span class="sub" data-i18n="powerItemNote"></span></dd>
   </dl>
-  <h2>ステータス</h2>
+  <h2 data-i18n="status"></h2>
   <dl>
     <dt>SCORE</dt>
-    <dd>破壊したテキストの数</dd>
+    <dd data-i18n="scoreText"></dd>
     <dt style="font-size: 14px; color: #008CD6; transform: translateY(-4px);">▃</dt>
-    <dd>ライフ ダメージを受ける度に1つ減ります<br><span>(最大10個まで)</span></dd>
+    <dd><span data-i18n="lifeText"></span><br><span class="sub" data-i18n="lifeNote"></span></dd>
     <dt style="font-size: 14px;">💥</dt>
-    <dd>ボムを使える回数</dd>
+    <dd data-i18n="bombsText"></dd>
   </dl>
-  <h2>その他</h2>
-  <p>プレイ中は、入力欄でも [Z] [X] キーがゲームの操作になります。</p>
-  <p>スクロール中は敵の当たり判定が無効になります。</p>
-  <p>iframeコンテンツのテキストは対象外になります。</p>
-  <p>iframeとコントロールバーの上ではプレイヤーが消え、移動できなくなります。</p>
-  <p>ページを移動したり再読み込みしたりすると、ゲームは終わります。もう一度［開始］を押してください。</p>
+  <h2 data-i18n="notes"></h2>
+  <p data-i18n="noteKeys"></p>
+  <p data-i18n="noteHit"></p>
+  <p data-i18n="noteScroll"></p>
+  <p data-i18n="noteIframe"></p>
+  <p data-i18n="noteHide"></p>
+  <p data-i18n="noteReload"></p>
   <script type="module" src="./main.ts"></script>
 </body>
 </html>

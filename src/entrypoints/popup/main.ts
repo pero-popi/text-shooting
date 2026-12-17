@@ -1,4 +1,7 @@
+import { localize } from '../../scripts/popup/localize'
 import { setupPopup } from '../../scripts/popup/start'
+
+localize(document)
 
 setupPopup(document, {
   activeTabId: async () => {
