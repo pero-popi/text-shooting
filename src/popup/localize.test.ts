@@ -8,7 +8,11 @@ import { localize } from './localize'
  * The popup's real HTML, without its script
  */
 const POPUP = readFileSync(fromRoot('src/entrypoints/popup/index.html'), 'utf8')
-const BODY = POPUP.slice(POPUP.indexOf('<body>') + 6, POPUP.indexOf('</body>')).replace(/<script[^>]*><\/script>/, '')
+const BODY = ((): string => {
+  const doc = new DOMParser().parseFromString(POPUP, 'text/html')
+  doc.querySelectorAll('script').forEach((script) => script.remove())
+  return doc.body.innerHTML
+})()
 
 beforeEach(() => {
   document.body.innerHTML = BODY
