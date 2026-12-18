@@ -1,0 +1,298 @@
+import { describe, expect, test, vi } from 'vitest'
+import {
+  advance,
+  barText,
+  createGame,
+  FAR_AWAY,
+  key,
+  layout,
+  setupGameTests,
+  sound
+} from './game-test-helpers'
+
+setupGameTests()
+
+describe('playing', () => {
+  test('a hit lowers life and shot level, and plays the damage sound', () => {
+    const game = createGame()
+    game.start()
+    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    advance(520)
+    expect(game.state.life).toBe(9)
+    expect(game.state.shotLevel).toBe(0)
+    expect(barText('.count')).toBe('9/10')
+    expect(sound.played).toContain('hit')
+  })
+
+  test('a hidden fighter takes no damage', () => {
+    const game = createGame()
+    game.start()
+    document.dispatchEvent(new MouseEvent('mouseout'))
+    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    advance(2000)
+    expect(game.state.life).toBe(10)
+  })
+
+  test('a bomb destroys the enemies on screen without adding to the score', () => {
+    const game = createGame(5)
+    game.start()
+    key('keydown', 'KeyX')
+    expect(game.state.bombs).toBe(2)
+    expect(game.state.score).toBe(0)
+    expect(document.querySelectorAll('ts-char.is-hide')).toHaveLength(5)
+    expect(document.body.classList.contains('ts-bombing')).toBe(true)
+    expect(sound.played).toContain('bomb')
+    advance(500)
+    expect(document.body.classList.contains('ts-bombing')).toBe(false)
+  })
+
+  test('without bombs, X does nothing', () => {
+    const game = createGame()
+    game.start()
+    key('keydown', 'KeyX')
+    key('keydown', 'KeyX')
+    key('keydown', 'KeyX')
+    key('keydown', 'KeyX')
+    expect(game.state.bombs).toBe(0)
+    expect(sound.played.filter((name) => name === 'bomb')).toHaveLength(3)
+  })
+
+  test('the fighter fires every 100ms while Z is held', () => {
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    vi.advanceTimersByTime(250)
+    key('keyup', 'KeyZ')
+    vi.advanceTimersByTime(1000)
+    expect(sound.played.filter((name) => name === 'shot')).toHaveLength(3)
+  })
+})
+
+describe('keys while playing', () => {
+  /**
+   * Press a key on a target and report whether the page could see it
+   */
+  function press (target: EventTarget, code: string, init: KeyboardEventInit = {}) {
+    const event = new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true, ...init })
+    target.dispatchEvent(event)
+    return event
+  }
+
+  test('starting takes the focus off a search field', () => {
+    const game = createGame(300)
+    document.body.insertAdjacentHTML('beforeend', '<input id="search">')
+    const input = document.querySelector<HTMLInputElement>('#search')!
+    input.focus()
+    expect(document.activeElement).toBe(input)
+    game.start()
+    expect(document.activeElement).not.toBe(input)
+  })
+
+  test('Z in a focused input fires a shot, and the input never sees the key', () => {
+    const game = createGame(300)
+    document.body.insertAdjacentHTML('beforeend', '<input id="search">')
+    const input = document.querySelector<HTMLInputElement>('#search')!
+    const seenByPage = vi.fn()
+    input.addEventListener('keydown', seenByPage)
+    game.start()
+    input.focus()
+    const event = press(input, 'KeyZ')
+    expect(event.defaultPrevented).toBe(true)
+    expect(seenByPage).not.toHaveBeenCalled()
+    expect(sound.played).toContain('shot')
+  })
+
+  test('X in a focused input uses a bomb, and the input never sees the key', () => {
+    const game = createGame()
+    document.body.insertAdjacentHTML('beforeend', '<input id="search">')
+    const input = document.querySelector<HTMLInputElement>('#search')!
+    game.start()
+    input.focus()
+    expect(press(input, 'KeyX').defaultPrevented).toBe(true)
+    expect(game.state.bombs).toBe(2)
+  })
+
+  test.each(['ctrlKey', 'metaKey', 'altKey'] as const)('Z with %s is left to the page', (modifier) => {
+    const game = createGame(300)
+    game.start()
+    const event = press(document.body, 'KeyZ', { [modifier]: true })
+    expect(event.defaultPrevented).toBe(false)
+    expect(sound.played).not.toContain('shot')
+  })
+
+  test('other keys are left to the page', () => {
+    const game = createGame()
+    game.start()
+    expect(press(document.body, 'KeyS', { shiftKey: true }).defaultPrevented).toBe(false)
+    expect(game.state.phase).toBe('playing')
+  })
+
+  test('while waiting, Z, X, Shift+S and Shift+R are left to the page', () => {
+    const game = createGame()
+    for (const [code, shiftKey] of [['KeyZ', false], ['KeyX', false], ['KeyS', true], ['KeyR', true]] as const) {
+      expect(press(document.body, code, { shiftKey }).defaultPrevented).toBe(false)
+    }
+    expect(game.state.phase).toBe('idle')
+  })
+
+  test('after game over, Z and X are left to the page', () => {
+    const game = createGame()
+    game.start()
+    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    advance(5000)
+    expect(game.state.phase).toBe('gameover')
+    expect(press(document.body, 'KeyZ').defaultPrevented).toBe(false)
+    expect(press(document.body, 'KeyX').defaultPrevented).toBe(false)
+  })
+
+  test('after End, Z and X are left to the page', () => {
+    const game = createGame()
+    game.start()
+    game.end()
+    expect(press(document.body, 'KeyZ').defaultPrevented).toBe(false)
+    expect(press(document.body, 'KeyX').defaultPrevented).toBe(false)
+  })
+})
+
+describe('the mouse over the control bar', () => {
+  const move = (target: EventTarget, type = 'mousemove') =>
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 50, clientY: 60 }))
+
+  test('hides the fighter, and it comes back outside the bar', () => {
+    const game = createGame(300)
+    game.start()
+    const fighter = document.querySelector('ts-fighter')!
+    move(game.bar.host, 'mouseover')
+    move(game.bar.host)
+    expect(fighter.classList.contains('is-hide')).toBe(true)
+    move(document.querySelector('p')!, 'mouseover')
+    expect(fighter.classList.contains('is-hide')).toBe(false)
+  })
+
+  test('the fighter neither fires nor takes damage while hidden over the bar', () => {
+    const game = createGame(300)
+    game.start()
+    move(game.bar.host)
+    key('keydown', 'KeyZ')
+    expect(sound.played).not.toContain('shot')
+    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    advance(2000)
+    expect(game.state.life).toBe(10)
+  })
+
+  test('the bar buttons still work while playing', () => {
+    const game = createGame()
+    game.start()
+    move(game.bar.host)
+    game.bar.resetButton.click()
+    expect(game.state.phase).toBe('idle')
+  })
+})
+
+describe('measuring the targets for shots', () => {
+  /**
+   * Hold Z long enough for the given number of fire rounds
+   */
+  const fireRounds = (rounds: number) => {
+    key('keydown', 'KeyZ')
+    vi.advanceTimersByTime(100 * rounds - 50)
+    key('keyup', 'KeyZ')
+  }
+
+  test('fire rounds share one measurement while nothing moves', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(5)
+    expect(sound.played.filter((name) => name === 'shot')).toHaveLength(5)
+    expect(game.snapshotsTaken).toBe(1)
+  })
+
+  test('the page scrolling makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    document.dispatchEvent(new Event('scroll'))
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('a part of the page scrolling makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    document.querySelector('p')!.dispatchEvent(new Event('scroll'))
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('resizing the window makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    window.dispatchEvent(new Event('resize'))
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('updating the targets makes the next round measure again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    game.refreshTargets()
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('a new game measures again', () => {
+    const game = createGame(50)
+    game.start()
+    fireRounds(2)
+    game.reset()
+    game.start()
+    fireRounds(2)
+    expect(game.snapshotsTaken).toBe(2)
+  })
+
+  test('after scrolling, shots hit the characters where they are now', () => {
+    const game = createGame(1)
+    game.start()
+    // The character is off the shot's path at first
+    layout['ts-char'] = FAR_AWAY
+    fireRounds(1)
+    advance(2000)
+    expect(document.querySelector('ts-char')!.classList.contains('is-hide')).toBe(false)
+    // It scrolls into the shot's path
+    layout['ts-char'] = [100, 100, 10]
+    document.dispatchEvent(new Event('scroll'))
+    fireRounds(1)
+    advance(2000)
+    expect(document.querySelector('ts-char')!.classList.contains('is-hide')).toBe(true)
+  })
+})
+
+describe('reading the layout', () => {
+  test('holding Z on a long page reads each character once, and moving things never', () => {
+    const reads: Record<string, number> = {}
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const tag = this.tagName.toLowerCase()
+      reads[tag] = (reads[tag] ?? 0) + 1
+      const [left, top, size] = layout[tag] ?? [0, 0, 0]
+      return new DOMRect(left, top, size, size)
+    })
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    advance(2000)
+    key('keyup', 'KeyZ')
+    expect(sound.played.filter((name) => name === 'shot').length).toBeGreaterThanOrEqual(19)
+    // One measurement of the 300 targets. Besides that, each enemy attack
+    // (every 300ms) reads its character once to warn, and once more when it
+    // fires. v1.1.0 read all 300 for every shot: 3 shots x 20 rounds x 300.
+    const attacks = Math.ceil(2000 / 300) + 1
+    expect(reads['ts-char']).toBeGreaterThanOrEqual(300)
+    expect(reads['ts-char']).toBeLessThanOrEqual(300 + 2 * attacks)
+    // The fighter and its shots are measured once per game
+    expect(reads['ts-fighter']).toBe(1)
+    expect(reads['ts-fighter-shot']).toBe(1)
+  })
+})

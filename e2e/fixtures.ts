@@ -56,8 +56,8 @@ export { expect } from '@playwright/test'
  * so these locators reach inside them.
  */
 export function game (page: Page) {
-  const bar = page.locator('text-shooting-bar')
-  const center = page.locator('text-shooting-center')
+  const bar = page.locator('ts-bar')
+  const center = page.locator('ts-center')
   return {
     bar,
     center,
@@ -73,8 +73,8 @@ export function game (page: Page) {
     soundButton: bar.locator('[data-name="sound"]'),
     endButton: bar.locator('[data-name="end"]'),
     fighterButton: bar.locator('[data-name="fighter"]'),
-    chars: page.locator('char'),
-    targets: page.locator('char[data-target="true"]')
+    chars: page.locator('ts-char'),
+    targets: page.locator('ts-char[data-target="true"]')
   }
 }
 

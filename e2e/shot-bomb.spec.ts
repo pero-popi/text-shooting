@@ -10,7 +10,7 @@ test('Z shots destroy text and raise the score, X bombs clear the screen and use
   await page.keyboard.down('z')
   await expect.poll(() => numberIn(g.score)).toBeGreaterThan(0)
   await page.keyboard.up('z')
-  await expect(page.locator('char[data-target="false"]').first()).toBeAttached()
+  await expect(page.locator('ts-char[data-target="false"]').first()).toBeAttached()
 
   const before = await g.targets.count()
   await page.keyboard.press('x')

@@ -97,21 +97,21 @@ function melody (notes, { wave = 'square', step = 0.1, gap = 0.01, volume = 0.3,
 
 const SOUNDS = {
   // Fighter's shot: a quick falling zap
-  beam: render(0.12, [
+  shot: render(0.12, [
     tone({ at: 0, length: 0.12, wave: 'pulse', from: 1800, to: 500, volume: 0.22, fade: 0.1 })
   ]),
   // A character destroyed: a short crunch
-  damage1: render(0.15, [
+  destroy: render(0.15, [
     tone({ at: 0, length: 0.15, wave: 'noise', volume: 0.35, fade: 0, seed: 7, hold: 3 }),
     tone({ at: 0, length: 0.1, wave: 'square', from: 300, to: 120, volume: 0.18, fade: 0 })
   ]),
   // The fighter is hit: a low falling buzz
-  damage2: render(0.28, [
+  hit: render(0.28, [
     tone({ at: 0, length: 0.28, wave: 'square', from: 220, to: 60, volume: 0.35, fade: 0.1 }),
     tone({ at: 0, length: 0.2, wave: 'noise', volume: 0.2, fade: 0, seed: 11, hold: 6 })
   ]),
   // Bomb: a big rumbling blast
-  bom: render(1.0, [
+  bomb: render(1.0, [
     tone({ at: 0, length: 1.0, wave: 'noise', volume: 0.3, fade: 0, seed: 3, hold: 2 }),
     tone({ at: 0.05, length: 0.95, wave: 'noise', volume: 0.2, fade: 0, seed: 5, hold: 12 }),
     tone({ at: 0, length: 0.6, wave: 'triangle', from: 120, to: 40, volume: 0.25, fade: 0 })
@@ -124,7 +124,7 @@ const SOUNDS = {
     ...melody([55, 60, 64, 67, [72, 3]], { wave: 'triangle', step: 0.12, volume: 0.3, fade: 0.7 })
   ]),
   // Game over: a slow falling tune
-  dead: render(1.65, [
+  'game-over': render(1.65, [
     ...melody([72, 71, 69, 67, 64, [60, 4]], { step: 0.16, volume: 0.22, fade: 0.6 }),
     ...melody([60, 59, 57, 55, 52, [48, 4]], { wave: 'triangle', step: 0.16, volume: 0.3, fade: 0.6 })
   ])

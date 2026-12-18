@@ -1,7 +1,7 @@
 import { beforeEach } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
-import en from '../public/_locales/en/messages.json'
-import ja from '../public/_locales/ja/messages.json'
+import en from '@/public/_locales/en/messages.json'
+import ja from '@/public/_locales/ja/messages.json'
 
 /**
  * The fake browser used in tests has no i18n, so give it the real texts.

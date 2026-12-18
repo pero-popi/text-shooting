@@ -1,22 +1,25 @@
 @charset "UTF-8";
 
+/* Loaded into the page while a game runs. Element and class names match
+   src/game/ui/tags.ts (checked by a test). */
+
 :root {
-  --z-index: 2147483647;
-  --z-index2: 2147483646;
-  --color-white: #FFF;
-  --color-black: #000;
-  --color-red: #F00;
-  --color-gray: #909090;
-  --color-main: #008CD6;
+  /* Above everything on the page; shots go just below the fighter */
+  --ts-z-top: 2147483647;
+  --ts-z-shot: 2147483646;
+
+  /* The player's side (shots, bomb flash) and the enemies' side */
+  --ts-player-color: #008CD6;
+  --ts-enemy-color: #F00;
 }
 
 body {
-  &.is-active {
+  &.ts-playing {
     * {
       cursor: none !important;
     }
   }
-  &.is-bomber {
+  &.ts-bombing {
     &::after {
       width: 100vw;
       height: 100vh;
@@ -24,32 +27,32 @@ body {
       position: fixed;
       top: 0;
       left: 0;
-      z-index: var(--z-index);
+      z-index: var(--ts-z-top);
       opacity: 0.3;
-      background: var(--color-main);
+      background: var(--ts-player-color);
     }
   }
 }
 
-char {
+ts-char {
   transition: opacity 0.3s;
   &.is-active {
     position: fixed;
-    z-index: var(--z-index);
+    z-index: var(--ts-z-top);
     display: flex;
     align-items: center;
   }
   &.is-fire {
-    animation: shot 0.2s none;
+    animation: ts-fire 0.2s none;
   }
   &.is-hide {
-    color: var(--color-main);
+    color: var(--ts-player-color);
     opacity: 0;
-    text-shadow: 0 1px 2px var(--color-main), 0 0 3px #fff, 2px 4px 6px var(--color-main);
+    text-shadow: 0 1px 2px var(--ts-player-color), 0 0 3px #fff, 2px 4px 6px var(--ts-player-color);
   }
 }
 
-fighter {
+ts-fighter {
   width: 30px;
   height: 30px;
   position: fixed;
@@ -57,7 +60,7 @@ fighter {
   left: calc(50% - 15px);
   font-family: arial, sans-serif !important;
   line-height: 0;
-  z-index: var(--z-index);
+  z-index: var(--ts-z-top);
   cursor: none;
   pointer-events: none;
   display: block;
@@ -86,15 +89,15 @@ fighter {
   }
 }
 
-shot-fighter {
+ts-fighter-shot {
   font-size: 20px;
   font-family: arial, sans-serif !important;
   line-height: 0;
   position: fixed;
-  z-index: var(--z-index2);
+  z-index: var(--ts-z-shot);
   cursor: none;
   pointer-events: none;
-  color: var(--color-main);
+  color: var(--ts-player-color);
   display: none;
   box-sizing: border-box;
   text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
@@ -106,15 +109,15 @@ shot-fighter {
   }
 }
 
-shot-enemy {
+ts-enemy-shot {
   font-size: 20px;
   font-family: arial, sans-serif !important;
   line-height: 0;
   position: fixed;
-  z-index: var(--z-index2);
+  z-index: var(--ts-z-shot);
   cursor: none;
   pointer-events: none;
-  color: var(--color-red);
+  color: var(--ts-enemy-color);
   display: none;
   box-sizing: border-box;
   text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
@@ -126,23 +129,23 @@ shot-enemy {
   }
 }
 
-item {
+ts-item {
   display: block;
   font-size: 28px;
   font-family: arial, sans-serif !important;
   line-height: 0;
   position: fixed;
-  z-index: var(--z-index);
+  z-index: var(--ts-z-top);
   text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
 }
 
-@keyframes shot {
+@keyframes ts-fire {
   0% {
-    color: var(--color-red);
-    text-shadow: 0px 0px 2px var(--color-red);
+    color: var(--ts-enemy-color);
+    text-shadow: 0px 0px 2px var(--ts-enemy-color);
   }
   100% {
-    color: var(--color-red);
-    text-shadow: 0px 0px 2px var(--color-red);
+    color: var(--ts-enemy-color);
+    text-shadow: 0px 0px 2px var(--ts-enemy-color);
   }
 }

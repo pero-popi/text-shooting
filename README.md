@@ -39,6 +39,25 @@ npm run icons    # Write the icon PNGs from assets/icon and the promo tile from 
 npm run sounds   # Synthesize the sound effects (WAV) with scripts/build-sounds.mjs
 ```
 
+### Source layout
+
+```
+src/
+  entrypoints/   WXT entry points: game.ts (loaded into the page) and the popup
+  game/          The game: game.ts runs it, preferences.ts and settings.ts keep the player's choices
+    core/        Loop, timers, rectangles, rules and state
+    actors/      Things that move: the fighter, shots, enemy attacks, items
+    page/        Turning the page's text into enemies
+    ui/          Start screen, game over panel, control bar, and tags.ts (names of the elements put on the page)
+  popup/         The popup's logic
+  i18n.ts        Text in the display language
+  public/        Files copied as they are: style.css, _locales, icons, sounds
+  test/          Test setup and tests of the files above (icons, messages, style.css)
+e2e/             Browser tests (Playwright)
+```
+
+Tests sit next to the code they test (`loop.ts` and `loop.test.ts`). Everything the game puts on the page is named `ts-...` so it does not meet the page's own CSS.
+
 Materials for the Chrome Web Store are in [store/](store/). The privacy policy is [PRIVACY.md](PRIVACY.md).
 
 Before the first `npm run e2e`, install the Chromium for Playwright with `npx playwright install chromium`.

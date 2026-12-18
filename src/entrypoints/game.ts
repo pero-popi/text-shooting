@@ -1,4 +1,4 @@
-import { launch } from '../scripts/game/launch'
+import { launch } from '@/game/launch'
 
 // Run by the popup's Start button with scripting.executeScript, in the
 // extension's isolated world of the current tab only

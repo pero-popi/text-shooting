@@ -1,5 +1,5 @@
-import { localize } from '../../scripts/popup/localize'
-import { setupPopup } from '../../scripts/popup/start'
+import { localize } from '@/popup/localize'
+import { setupPopup } from '@/popup/start'
 
 localize(document)
 
