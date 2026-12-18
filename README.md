@@ -39,6 +39,13 @@ npm run icons    # Write the icon PNGs from assets/icon and the promo tile from 
 npm run sounds   # Synthesize the sound effects (WAV) with scripts/build-sounds.mjs
 ```
 
+Materials for the Chrome Web Store are in [store/](store/). The privacy policy is [PRIVACY.md](PRIVACY.md).
+
+Before the first `npm run e2e`, install the Chromium for Playwright with `npx playwright install chromium`.
+The browser tests use a separate build (`npm run build:e2e`). Because Playwright cannot press the toolbar icon, that build loads the game by itself on `localhost` pages, and opens the game's shadow roots so the tests can read the score. The tests play on [e2e/fixtures/page.html](e2e/fixtures/page.html). The build for distribution has no content script and keeps the shadow roots closed.
+
+GitHub Actions runs the lint, the unit tests and the browser tests on every push ([ci.yml](.github/workflows/ci.yml)).
+
 ### Source layout
 
 ```
@@ -58,12 +65,22 @@ e2e/             Browser tests (Playwright)
 
 Tests sit next to the code they test (`loop.ts` and `loop.test.ts`). Everything the game puts on the page is named `ts-...` so it does not meet the page's own CSS.
 
-Materials for the Chrome Web Store are in [store/](store/). The privacy policy is [PRIVACY.md](PRIVACY.md).
+### Dependency updates
 
-Before the first `npm run e2e`, install the Chromium for Playwright with `npx playwright install chromium`.
-The browser tests use a separate build (`npm run build:e2e`). Because Playwright cannot press the toolbar icon, that build loads the game by itself on `localhost` pages, and opens the game's shadow roots so the tests can read the score. The tests play on [e2e/fixtures/page.html](e2e/fixtures/page.html). The build for distribution has no content script and keeps the shadow roots closed.
+[Renovate](https://docs.renovatebot.com/) (the Mend Renovate GitHub app) opens pull requests for updates of the npm packages, the GitHub Actions and the Node version in `.nvmrc`. The settings are in [renovate.json](renovate.json):
 
-GitHub Actions runs the lint, the unit tests and the browser tests on every push ([ci.yml](.github/workflows/ci.yml)).
+- Pull requests are opened on weekends (Japan time) only.
+- Minor and patch updates come together in one pull request. Major updates, and any update of a package still at 0.x (such as WXT), come one package at a time.
+- Nothing is merged automatically.
+
+How to handle them:
+
+1. Wait for the CI on the pull request. It runs the same checks as any other push.
+2. Read the release notes of what changed. For a major update, check whether the code or the settings need to change.
+3. If the CI passes and nothing else is needed, merge the pull request on GitHub, then check the CI on `main`.
+4. If the update needs work, do it in a separate change and close the pull request when that is merged. To skip an update, close its pull request; Renovate does not open it again for the same version.
+
+The list of pending updates is in the "Dependency Dashboard" issue.
 
 ### Releasing
 

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":timezone(Asia/Tokyo)",
+    "schedule:weekends",
+    "group:allNonMajor"
+  ],
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "0.x versions can change a lot even in a minor update, so each gets its own pull request",
+      "matchCurrentVersion": "/^[\\^~]?0\\./",
+      "groupName": null
+    }
+  ]
+}
