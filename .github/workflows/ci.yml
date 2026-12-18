@@ -1,4 +1,4 @@
-# push のたびに lint とテストを実行する（zip は作らない）。
+# push のたびに lint・単体テスト・ブラウザのテストを実行する（zip は作らない）。
 # タグの push では動かさない。リリースの検査は release.yml が行う。
 name: CI
 
@@ -25,3 +25,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Keep the Playwright report when the browser tests fail
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -34,13 +34,17 @@ npm run build    # Build into .output/chrome-mv3
 npm run zip      # Make the zip for distribution in .output
 npm run lint     # ESLint, type check and stylelint
 npm run test     # Unit tests (Vitest)
+npm run e2e      # Browser tests (Playwright): builds .output/chrome-mv3-e2e and plays the game in Chromium
 npm run icons    # Write the icon PNGs from assets/icon and the promo tile from store/promo-tile.svg
 npm run sounds   # Synthesize the sound effects (WAV) with scripts/build-sounds.mjs
 ```
 
 Materials for the Chrome Web Store are in [store/](store/). The privacy policy is [PRIVACY.md](PRIVACY.md).
 
-GitHub Actions runs the lint and the tests on every push ([ci.yml](.github/workflows/ci.yml)).
+Before the first `npm run e2e`, install the Chromium for Playwright with `npx playwright install chromium`.
+The browser tests use a separate build (`npm run build:e2e`). Because Playwright cannot press the toolbar icon, that build loads the game by itself on `localhost` pages, and opens the game's shadow roots so the tests can read the score. The tests play on [e2e/fixtures/page.html](e2e/fixtures/page.html). The build for distribution has no content script and keeps the shadow roots closed.
+
+GitHub Actions runs the lint, the unit tests and the browser tests on every push ([ci.yml](.github/workflows/ci.yml)).
 
 ### Releasing
 
@@ -49,7 +53,7 @@ GitHub Actions runs the lint and the tests on every push ([ci.yml](.github/workf
    ```sh
    git tag v1.6.0 && git push origin v1.6.0
    ```
-3. [release.yml](.github/workflows/release.yml) checks that the tag matches `package.json`, runs the lint and the tests, builds the zip, and creates a draft release with the zip attached.
+3. [release.yml](.github/workflows/release.yml) checks that the tag matches `package.json`, runs the lint, the unit tests and the browser tests, builds the zip, and creates a draft release with the zip attached.
 4. Write the release notes (Japanese and English) in the draft and publish it.
 5. Upload the same zip on the Chrome Web Store dashboard (see [store/README.md](store/README.md)).
 

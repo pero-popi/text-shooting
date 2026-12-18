@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Text Shooting test page</title>
+<style>
+  /* Text stays in the top part of the screen and the bottom is left empty,
+     so the fighter can wait far from the enemies */
+  body { margin: 0; font: 16px/1.5 sans-serif; }
+  main { width: 760px; padding: 16px 32px; }
+  h1, h2 { margin: 8px 0; }
+  p, ul { margin: 6px 0; }
+  .space { height: 2000px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test page for the browser tests</h1>
+  <p>This page has enough text for a short game. Every letter can become an enemy, and each one can be destroyed by a shot.</p>
+  <h2>A short list</h2>
+  <ul>
+    <li>Paragraphs with <a href="#top">a link</a> and <strong>bold words</strong></li>
+    <li>Numbers such as 1234567890</li>
+    <li>Punctuation, too: commas, periods and question marks?</li>
+  </ul>
+  <p>When the game is reset, this text must come back exactly as it was before the game started.</p>
+</main>
+<div class="space"></div>
+</body>
+</html>

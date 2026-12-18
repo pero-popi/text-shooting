@@ -14,7 +14,9 @@
     "test": "vitest run",
     "icons": "node scripts/build-icons.mjs",
     "sounds": "node scripts/build-sounds.mjs",
-    "bench": "node bench/serve.mjs"
+    "bench": "node bench/serve.mjs",
+    "build:e2e": "wxt build --mode e2e",
+    "e2e": "npm run build:e2e && playwright test"
   },
   "browserslist": [
     "> 1%",
@@ -22,6 +24,7 @@
     "not dead"
   ],
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@resvg/resvg-js": "^2.6.2",
     "eslint": "^9.39.5",
     "globals": "^17.15.0",

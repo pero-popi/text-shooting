@@ -20,6 +20,12 @@ export default [
     }
   },
   {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    languageOptions: {
+      globals: globals.node
+    }
+  },
+  {
     files: ['bench/**/*.mjs'],
     languageOptions: {
       globals: globals.node

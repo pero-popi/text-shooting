@@ -2,7 +2,7 @@ import { t } from '../i18n'
 import { FIGHTER_SKINS, fighterSkin, type FighterId } from './fighter-skins'
 import styles from './control-bar.css?inline'
 import theme from './theme.css?inline'
-import { applyShadowStyles } from './shadow-styles'
+import { applyShadowStyles, SHADOW_MODE } from './shadow-styles'
 import { RULES, type GameState } from './state'
 
 /**
@@ -104,7 +104,7 @@ class ControlBar {
    */
   constructor () {
     this.host = document.createElement(CONTROL_BAR_TAG)
-    this.root = this.host.attachShadow({ mode: 'closed' })
+    this.root = this.host.attachShadow({ mode: SHADOW_MODE })
     applyShadowStyles(this.root, theme + styles)
     const bar = ControlBar.#element('div', 'bar')
 

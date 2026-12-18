@@ -1,7 +1,7 @@
 import { t } from '../i18n'
 import { FIGHTER_SKINS, type FighterId } from './fighter-skins'
 import styles from './center-screen.css?inline'
-import { applyShadowStyles } from './shadow-styles'
+import { applyShadowStyles, SHADOW_MODE } from './shadow-styles'
 import theme from './theme.css?inline'
 
 /**
@@ -78,7 +78,7 @@ class CenterScreen {
    */
   constructor () {
     this.host = document.createElement(CENTER_SCREEN_TAG)
-    this.root = this.host.attachShadow({ mode: 'closed' })
+    this.root = this.host.attachShadow({ mode: SHADOW_MODE })
     applyShadowStyles(this.root, theme + styles)
     const veil = element('div', 'veil')
 

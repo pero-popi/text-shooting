@@ -29,3 +29,7 @@ yarn-error.log*
 # WXT
 .output/
 .wxt/
+
+# Playwright
+/test-results/
+/playwright-report/

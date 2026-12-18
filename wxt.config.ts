@@ -4,7 +4,7 @@ import { defineConfig } from 'wxt'
 export default defineConfig({
   srcDir: 'src',
   publicDir: 'src/public',
-  manifest: {
+  manifest: ({ mode }) => ({
     // Text for each language is in src/public/_locales
     default_locale: 'en',
     name: '__MSG_extName__',
@@ -33,6 +33,20 @@ export default defineConfig({
         resources: ['style.css', 'sounds/*.wav'],
         matches: ['<all_urls>']
       }
-    ]
-  }
+    ],
+    // Only in the build for the browser tests (npm run build:e2e, written to
+    // .output/chrome-mv3-e2e): Playwright cannot press the toolbar icon, so
+    // the game loads by itself on localhost pages instead
+    ...(mode === 'e2e'
+      ? {
+          content_scripts: [
+            {
+              matches: ['http://localhost/*'],
+              js: ['game.js'],
+              run_at: 'document_idle' as const
+            }
+          ]
+        }
+      : {})
+  })
 })
