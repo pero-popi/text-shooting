@@ -41,6 +41,9 @@ jobs:
         with:
           name: chrome-zip
           path: .output/*-chrome.zip
+          # .output は「.」で始まるので、付けないと無視される
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 7
 
       - name: Create a draft release with the zip
