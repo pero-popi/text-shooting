@@ -5,6 +5,12 @@ The text on the page attacks you. Dodge its shots and destroy the text.
 
 ## Install
 
+### From the Chrome Web Store (recommended)
+Open [Text Shooting on the Chrome Web Store](https://chromewebstore.google.com/detail/text-shooting/bbapdklfpafeeblpjgeekhdlimjniaag) and click "Add to Chrome".
+
+If you installed it from GitHub before, remove that copy on `chrome://extensions/` first, so that you do not have two of them.
+The store version does not carry over your settings (sound on/off and your ship), so choose them again.
+
 ### From GitHub Releases
 1. Download the latest zip file (`text-shooting-<version>-chrome.zip`) from [Releases](https://github.com/pero-popi/text-shooting/releases) and unzip it.
 2. Open Chrome's extensions page:
