@@ -34,7 +34,7 @@
 
 ### 1. zip を用意する
 
-1. GitHub の Releases から、出すバージョンの `text-shooting-X.Y.Z-chrome.zip` をダウンロードする（または `npm run zip` で作る）。
+1. GitHub の Releases から、出すバージョンの `text-shooting-X.Y.Z-chrome.zip` をダウンロードする。この zip は、タグを push したときに GitHub Actions（`.github/workflows/release.yml`）が検査してから作ったもの。手元の `npm run zip` で作った zip は、コミットしていない変更が入るおそれがあるので出さない。
 2. 下の「zip の点検表」で中身を確かめる。
 
 ### 2. 新しいアイテムを作る

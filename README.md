@@ -40,6 +40,21 @@ npm run sounds   # Synthesize the sound effects (WAV) with scripts/build-sounds.
 
 Materials for the Chrome Web Store are in [store/](store/). The privacy policy is [PRIVACY.md](PRIVACY.md).
 
+GitHub Actions runs the lint and the tests on every push ([ci.yml](.github/workflows/ci.yml)).
+
+### Releasing
+
+1. Raise `version` in `package.json`, commit, and merge into `main`.
+2. Push a tag with the same version, such as `v1.6.0`:
+   ```sh
+   git tag v1.6.0 && git push origin v1.6.0
+   ```
+3. [release.yml](.github/workflows/release.yml) checks that the tag matches `package.json`, runs the lint and the tests, builds the zip, and creates a draft release with the zip attached.
+4. Write the release notes (Japanese and English) in the draft and publish it.
+5. Upload the same zip on the Chrome Web Store dashboard (see [store/README.md](store/README.md)).
+
+To try the build without a tag, run "Release" by hand on the Actions page. It only keeps the zip as an artifact for 7 days and creates no release.
+
 ## How to play
 
 The game is shown in Japanese if Chrome's display language is Japanese, and in English otherwise.
