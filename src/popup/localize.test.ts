@@ -58,7 +58,7 @@ describe('localize', () => {
 
   test('uses the same colors and fonts as the control bar and the panel in the middle of the screen', () => {
     const theme = readFileSync(fromRoot('src/game/ui/theme.css'), 'utf8')
-    const variables = (css: string) => Object.fromEntries(Array.from(css.matchAll(/(--ts-[\w-]+):\s*([^;]+);/g), (match) => [match[1], match[2]!.trim()]))
+    const variables = (css: string) => Object.fromEntries(Array.from(css.matchAll(/(--ts-[\w-]+):\s*([^;]+);/g), (match) => [match[1], match[2]!.replace(/\s+/g, ' ').trim()]))
     const expected = variables(theme)
     expect(Object.keys(expected).length).toBeGreaterThan(5)
     expect(variables(POPUP)).toEqual(expected)

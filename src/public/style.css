@@ -9,8 +9,8 @@
   --ts-z-shot: 2147483646;
 
   /* The player's side (shots, bomb flash) and the enemies' side */
-  --ts-player-color: #008CD6;
-  --ts-enemy-color: #F00;
+  --ts-player-color: #008cd6;
+  --ts-enemy-color: #f00;
 }
 
 body {
@@ -65,7 +65,7 @@ ts-fighter {
   pointer-events: none;
   display: block;
   box-sizing: border-box;
-  text-shadow: 4px 10px 4px rgba(0, 0, 0, 20%);
+  text-shadow: 4px 10px 4px rgb(0, 0, 0, 20%);
   &::before {
     width: 100%;
     height: 100%;
@@ -85,7 +85,7 @@ ts-fighter {
     display: none;
   }
   &.ts-damage {
-    text-shadow: 0px 0px 6px rgba(255, 0, 0, 100%);
+    text-shadow: 0px 0px 6px rgb(255, 0, 0, 100%);
   }
 }
 
@@ -100,7 +100,7 @@ ts-fighter-shot {
   color: var(--ts-player-color);
   display: none;
   box-sizing: border-box;
-  text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
+  text-shadow: 4px 4px 4px rgb(0, 0, 0, 20%);
   &.ts-active {
     display: block;
   }
@@ -120,7 +120,7 @@ ts-enemy-shot {
   color: var(--ts-enemy-color);
   display: none;
   box-sizing: border-box;
-  text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
+  text-shadow: 4px 4px 4px rgb(0, 0, 0, 20%);
   &.ts-active {
     display: block;
   }
@@ -136,7 +136,7 @@ ts-item {
   line-height: 0;
   position: fixed;
   z-index: var(--ts-z-top);
-  text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
+  text-shadow: 4px 4px 4px rgb(0, 0, 0, 20%);
 }
 
 @keyframes ts-fire-flash {

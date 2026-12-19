@@ -1,10 +1,9 @@
 export default {
   extends: [
     'stylelint-config-standard',
-    'stylelint-config-recess-order'
+    '@stylistic/stylelint-config'
   ],
   rules: {
-    'order/properties-order': null,
     'rule-empty-line-before': null,
     'at-rule-empty-line-before': null,
     'declaration-empty-line-before': null,

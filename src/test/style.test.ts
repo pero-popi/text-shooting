@@ -6,17 +6,71 @@ import { fromRoot } from './paths'
 const css = readFileSync(fromRoot('src/public/style.css'), 'utf8')
 
 /**
- * Selectors written at the top level of style.css, such as "ts-char"
+ * Selectors of the rules at the top level of a style sheet, such as
+ * "ts-char" or "ts-char::after". Comments, at-rules (@keyframes) and the
+ * rules nested inside other rules are left out; selectors listed with commas
+ * come out one by one.
+ * @param source Style sheet
+ * @returns Selectors
  */
-const topLevelSelectors = [...css.matchAll(/^([a-z][\w-]*) \{/gm)].map((match) => match[1])
+function topLevelSelectorsOf (source: string): string[] {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, '')
+  const selectors: string[] = []
+  let depth = 0
+  let prelude = ''
+  for (const char of text) {
+    if (char === '{') {
+      if (depth === 0 && !prelude.trim().startsWith('@')) {
+        selectors.push(...prelude.split(',').map((part) => part.trim()))
+      }
+      depth++
+      prelude = ''
+    } else if (char === '}') {
+      depth--
+      prelude = ''
+    } else if (char === ';' && depth === 0) {
+      prelude = ''
+    } else if (depth === 0) {
+      prelude += char
+    }
+  }
+  return selectors
+}
+
+/**
+ * Whether a selector aims only at the game's own elements, the page's body
+ * (for the body classes) or :root (for the --ts- variables)
+ * @param selector Selector
+ * @returns True if it is allowed
+ */
+function isGameSelector (selector: string): boolean {
+  return [...Object.values(TAGS), 'body', ':root'].some((name) => new RegExp(`^${name}(?![\\w-])`).test(selector))
+}
+
+const topLevelSelectors = topLevelSelectorsOf(css)
 
 describe('style.css (loaded into the page)', () => {
-  test('styles only the game\'s own elements and the page\'s body', () => {
-    const allowed: string[] = [...Object.values(TAGS), 'body']
+  test('styles only the game\'s own elements, the page\'s body and :root', () => {
     expect(topLevelSelectors.length).toBeGreaterThan(0)
     for (const selector of topLevelSelectors) {
-      expect(allowed).toContain(selector)
+      expect(selector, selector).toSatisfy(isGameSelector)
     }
+  })
+
+  test('the check above finds rules for anything else, however they are written', () => {
+    const sample = [
+      '/* ts-char { } */',
+      ':root { --ts-a: 1px; }',
+      'ts-char, ts-item::after { color: red; &.ts-hide { opacity: 0; } }',
+      '@keyframes ts-x { from { opacity: 0; } }',
+      '.is-hide { opacity: 0; }',
+      'div, ts-fighter { color: red; }',
+      '* { margin: 0; }',
+      'ts-chars { color: red; }'
+    ].join('\n')
+    const selectors = topLevelSelectorsOf(sample)
+    expect(selectors).toEqual([':root', 'ts-char', 'ts-item::after', '.is-hide', 'div', 'ts-fighter', '*', 'ts-chars'])
+    expect(selectors.filter((selector) => !isGameSelector(selector))).toEqual(['.is-hide', 'div', '*', 'ts-chars'])
   })
 
   test('styles each element that is drawn on the page', () => {
