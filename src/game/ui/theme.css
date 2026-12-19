@@ -9,5 +9,12 @@
   --ts-danger: #d64545;
   --ts-night: #0b1b2b;
   --ts-gold: #f2a541;
-  --ts-font: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  --ts-font:
+    system-ui,
+    -apple-system,
+    "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI",
+    "Noto Sans JP",
+    sans-serif;
 }

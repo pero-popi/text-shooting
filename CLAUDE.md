@@ -18,10 +18,10 @@ The map is in README's "Source layout". In short:
 
 ## Code style
 
-ESLint (neostandard: no semicolons, 2 spaces, single quotes), `tsc` and stylelint check the basics. Beyond them:
+ESLint (neostandard), `tsc` and stylelint (with `@stylistic`) check the basics in TypeScript and CSS: 2 spaces; in TypeScript no semicolons and single quotes; in CSS double quotes. `npx eslint --fix .` and `npx stylelint --fix "src/**/*.css"` fix most of it. Beyond them:
 
 - Imports across areas use `@/` (`@/i18n`, `@/game/launch`). Inside `src/game/` use relative paths.
-- Named exports only (`export class Game`). The only default export is the WXT entry point.
+- Named exports only (`export class Game`). ESLint stops `export default` except in `src/entrypoints/` and the tools' config files.
 - Classes keep state in `#private` fields. Prefer small classes with one job.
 - Pass browser APIs and other outside things in through the constructor (as `Game` takes a `SettingsStore`, `Measure`, `Sound`, `random`). Tests then pass fakes instead of mocking globals.
 - Everything added to the page is named `ts-...` (elements `ts-char`, body classes `ts-playing`, state classes `ts-hide`, CSS variables `--ts-...`, keyframes `ts-...`). Add new names to `src/game/ui/tags.ts` and use them from there, not as strings; `src/test/style.test.ts` checks `style.css` against it. Classes inside the shadow DOM panels (such as `is-low`) are not affected by the page and need no prefix.

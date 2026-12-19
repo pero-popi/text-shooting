@@ -6,12 +6,23 @@
     "schedule:weekends",
     "group:allNonMajor"
   ],
-  "labels": ["dependencies"],
+  "labels": [
+    "dependencies"
+  ],
   "packageRules": [
     {
       "description": "0.x versions can change a lot even in a minor update, so each gets its own pull request",
       "matchCurrentVersion": "/^[\\^~]?0\\./",
       "groupName": null
+    },
+    {
+      "description": "stylelint and its configs and plugins must be raised together",
+      "matchPackageNames": [
+        "stylelint",
+        "stylelint-config-*",
+        "@stylistic/stylelint-*"
+      ],
+      "groupName": "stylelint"
     }
   ]
 }

@@ -2,6 +2,10 @@ import neostandard from 'neostandard'
 import globals from 'globals'
 
 export default [
+  {
+    // Built and generated files
+    ignores: ['.output/**', '.wxt/**']
+  },
   ...neostandard({
     ts: true,
     ignores: ['.output/**', '.wxt/**']
@@ -29,6 +33,22 @@ export default [
     files: ['bench/**/*.mjs'],
     languageOptions: {
       globals: globals.node
+    }
+  },
+  {
+    // Named exports only (see CLAUDE.md)
+    files: ['**/*.{js,mjs,ts}'],
+    rules: {
+      'no-restricted-exports': ['error', {
+        restrictDefaultExports: { direct: true, named: true, defaultFrom: true, namedFrom: true, namespaceFrom: true }
+      }]
+    }
+  },
+  {
+    // WXT's entry points and the tools' config files must export default
+    files: ['src/entrypoints/**', '*.config.{js,mjs,ts}'],
+    rules: {
+      'no-restricted-exports': 'off'
     }
   }
 ]
