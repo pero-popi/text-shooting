@@ -6,7 +6,7 @@ import { TAGS } from '../ui/tags'
 /**
  * Icon of each kind of item
  */
-const ICONS: Record<ItemKind, string> = {
+export const ITEM_ICONS: Record<ItemKind, string> = {
   bomb: '💥',
   life: '❤️',
   power: '⚡'
@@ -72,7 +72,7 @@ export class Item implements Actor {
     this.#fighter = fighter
     this.#onPick = onPick
     this.#node = document.createElement(TAGS.item)
-    this.#node.innerHTML = ICONS[kind]
+    this.#node.innerHTML = ITEM_ICONS[kind]
     document.body.appendChild(this.#node)
     // CSS fixes the item's size, so measure it once instead of every frame
     this.#radius = (this.#node.clientWidth / 2)

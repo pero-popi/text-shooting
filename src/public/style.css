@@ -101,8 +101,16 @@ ts-fighter-shot {
   display: none;
   box-sizing: border-box;
   text-shadow: 4px 4px 4px rgb(0, 0, 0, 20%);
+
+  /* Every shot is as wide as ●, so every fighter's shots hit alike. Emoji
+     are drawn smaller (ts-emoji) to look as large as ●, and centred */
+  width: 12px;
+  justify-content: center;
   &.ts-active {
-    display: block;
+    display: flex;
+  }
+  &.ts-emoji {
+    font-size: 11px;
   }
   &.ts-hide {
     display: none;
@@ -110,17 +118,21 @@ ts-fighter-shot {
 }
 
 ts-enemy-shot {
+  /* A dot drawn by CSS, as large as ● in arial at this font size. Its box is
+     the dot, so the dot is exactly where the shot hits. */
   font-size: 20px;
-  font-family: arial, sans-serif !important;
-  line-height: 0;
+  width: 0.43em;
+  height: 0.43em;
+  padding: 0;
+  border-radius: 50%;
   position: fixed;
   z-index: var(--ts-z-shot);
   cursor: none;
   pointer-events: none;
-  color: var(--ts-enemy-color);
+  background-color: var(--ts-enemy-color);
   display: none;
   box-sizing: border-box;
-  text-shadow: 4px 4px 4px rgb(0, 0, 0, 20%);
+  box-shadow: 4px 4px 4px rgb(0, 0, 0, 20%);
   &.ts-active {
     display: block;
   }

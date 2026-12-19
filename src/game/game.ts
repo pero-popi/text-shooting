@@ -118,7 +118,8 @@ export class Game {
   #snapshots = 0
 
   /**
-   * Measurements shared by every fighter shot of the current game
+   * Measurements shared by every fighter shot of the current game. CSS gives
+   * every shot glyph the same box, so changing the fighter needs no new one.
    */
   #shotMetrics = new ShotMetrics()
 
@@ -396,7 +397,9 @@ export class Game {
     const targets = this.#snapshot ?? this.#takeSnapshot()
     const directions = SHOT_PATTERNS[this.#state.shotLevel] ?? []
     // Like v1.0.0, every shot of a round is created before any of them moves
-    const shots = directions.map((direction) => new FighterShot(fighter, direction, targets, this.#shotMetrics, () => this.#destroy()))
+    // The shot is chosen when it is fired, so shots already flying keep theirs
+    const look = fighterSkin(this.#preferences.fighterId)
+    const shots = directions.map((direction) => new FighterShot(fighter, look, direction, targets, this.#shotMetrics, () => this.#destroy()))
     shots.forEach((shot) => this.#loop.add(shot))
   }
 

@@ -49,5 +49,7 @@ export const STATE_CLASSES = {
   /** A shot that is moving */
   active: 'ts-active',
   /** The fighter just after it was hit */
-  damage: 'ts-damage'
+  damage: 'ts-damage',
+  /** A fighter shot drawn with an emoji, made smaller to look as large as ● */
+  emoji: 'ts-emoji'
 } as const
