@@ -39,6 +39,8 @@ npm run icons    # Write the icon PNGs from assets/icon and the promo tile from 
 npm run sounds   # Synthesize the sound effects (WAV) with scripts/build-sounds.mjs
 ```
 
+Instructions for Claude Code (coding rules, checks, how to handle pull requests) are in [CLAUDE.md](CLAUDE.md) and [.claude/skills/](.claude/skills/).
+
 Materials for the Chrome Web Store are in [store/](store/). The privacy policy is [PRIVACY.md](PRIVACY.md).
 
 Before the first `npm run e2e`, install the Chromium for Playwright with `npx playwright install chromium`.
