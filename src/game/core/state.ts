@@ -1,5 +1,7 @@
 /**
- * Game rules. All numbers that define how the game plays live here.
+ * Game rules: the numbers that decide how the game plays (life, bombs,
+ * items, timing and speed). How long an effect shows on screen, such as the
+ * bomb's flash, stays next to the code that draws it.
  */
 export const RULES = {
   initialLife: 10,
@@ -8,7 +10,17 @@ export const RULES = {
   initialShotLevel: 1,
   maxShotLevel: 2,
   enemiesPerItem: 200,
-  scoreDisplayLimit: 99999999999
+  scoreDisplayLimit: 99999999999,
+  /** Time between enemy attacks, in milliseconds */
+  attackInterval: 300,
+  /** Time from an enemy's warning until its shot is fired, in milliseconds */
+  attackWarning: 500,
+  /** Time between the fighter's shots while Z is held, in milliseconds */
+  shotInterval: 100,
+  /** Speed of the fighter's shots, in pixels per frame */
+  fighterShotSpeed: 5,
+  /** Speed of the enemies' shots, in pixels per frame */
+  enemyShotSpeed: 5
 } as const
 
 /**

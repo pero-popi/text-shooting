@@ -39,7 +39,7 @@ describe('playing', () => {
     key('keydown', 'KeyX')
     expect(game.state.bombs).toBe(2)
     expect(game.state.score).toBe(0)
-    expect(document.querySelectorAll('ts-char.is-hide')).toHaveLength(5)
+    expect(document.querySelectorAll('ts-char.ts-hide')).toHaveLength(5)
     expect(document.body.classList.contains('ts-bombing')).toBe(true)
     expect(sound.played).toContain('bomb')
     advance(500)
@@ -164,9 +164,9 @@ describe('the mouse over the control bar', () => {
     const fighter = document.querySelector('ts-fighter')!
     move(game.bar.host, 'mouseover')
     move(game.bar.host)
-    expect(fighter.classList.contains('is-hide')).toBe(true)
+    expect(fighter.classList.contains('ts-hide')).toBe(true)
     move(document.querySelector('p')!, 'mouseover')
-    expect(fighter.classList.contains('is-hide')).toBe(false)
+    expect(fighter.classList.contains('ts-hide')).toBe(false)
   })
 
   test('the fighter neither fires nor takes damage while hidden over the bar', () => {
@@ -260,13 +260,13 @@ describe('measuring the targets for shots', () => {
     layout['ts-char'] = FAR_AWAY
     fireRounds(1)
     advance(2000)
-    expect(document.querySelector('ts-char')!.classList.contains('is-hide')).toBe(false)
+    expect(document.querySelector('ts-char')!.classList.contains('ts-hide')).toBe(false)
     // It scrolls into the shot's path
     layout['ts-char'] = [100, 100, 10]
     document.dispatchEvent(new Event('scroll'))
     fireRounds(1)
     advance(2000)
-    expect(document.querySelector('ts-char')!.classList.contains('is-hide')).toBe(true)
+    expect(document.querySelector('ts-char')!.classList.contains('ts-hide')).toBe(true)
   })
 })
 

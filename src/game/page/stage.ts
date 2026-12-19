@@ -1,4 +1,4 @@
-import { GAME_TAGS, TAGS } from '../ui/tags'
+import { GAME_TAGS, STATE_CLASSES, TAGS } from '../ui/tags'
 
 /**
  * Size and vertical position of a character on screen
@@ -115,7 +115,7 @@ export class Stage {
     this.#root.querySelectorAll<HTMLElement>(TAGS.char).forEach((node) => {
       const box = this.#measure.char(node)
       if ((box.top >= 0 && box.bottom <= viewportHeight) && box.width !== 0 &&
-      box.height !== 0 && !node.classList.contains('is-hide')) {
+      box.height !== 0 && !node.classList.contains(STATE_CLASSES.hide)) {
         node.dataset.target = 'true'
         targets.push(node)
       } else {

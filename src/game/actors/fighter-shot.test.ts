@@ -9,7 +9,7 @@ import { TargetSnapshot } from '../page/target-snapshot'
 function chromeLikeLayout () {
   const reads = vi.fn()
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
-    return this.classList.contains('is-active') ? 12 : 0
+    return this.classList.contains('ts-active') ? 12 : 0
   })
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(0)
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
@@ -103,7 +103,7 @@ describe('FighterShot', () => {
     let frames = 0
     while (shot.update(frame)) frames++
     expect(onDestroy).toHaveBeenCalledWith(enemy)
-    expect(enemy.classList.contains('is-hide')).toBe(true)
+    expect(enemy.classList.contains('ts-hide')).toBe(true)
     expect(enemy.dataset.target).toBe('false')
     // From top 394 at 5px a frame, the 0px-high shot is first strictly inside
     // 300..320 at 394 - 5 * 15 = 319

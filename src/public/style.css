@@ -36,16 +36,16 @@ body {
 
 ts-char {
   transition: opacity 0.3s;
-  &.is-active {
+  &.ts-active {
     position: fixed;
     z-index: var(--ts-z-top);
     display: flex;
     align-items: center;
   }
-  &.is-fire {
-    animation: ts-fire 0.2s none;
+  &.ts-fire {
+    animation: ts-fire-flash 0.2s none;
   }
-  &.is-hide {
+  &.ts-hide {
     color: var(--ts-player-color);
     opacity: 0;
     text-shadow: 0 1px 2px var(--ts-player-color), 0 0 3px #fff, 2px 4px 6px var(--ts-player-color);
@@ -78,13 +78,13 @@ ts-fighter {
     font-family: arial, sans-serif !important;
     line-height: 0;
   }
-  &.is-active {
+  &.ts-active {
     display: block;
   }
-  &.is-hide {
+  &.ts-hide {
     display: none;
   }
-  &.is-damage {
+  &.ts-damage {
     text-shadow: 0px 0px 6px rgba(255, 0, 0, 100%);
   }
 }
@@ -101,10 +101,10 @@ ts-fighter-shot {
   display: none;
   box-sizing: border-box;
   text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
-  &.is-active {
+  &.ts-active {
     display: block;
   }
-  &.is-hide {
+  &.ts-hide {
     display: none;
   }
 }
@@ -121,10 +121,10 @@ ts-enemy-shot {
   display: none;
   box-sizing: border-box;
   text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
-  &.is-active {
+  &.ts-active {
     display: block;
   }
-  &.is-hide {
+  &.ts-hide {
     display: none;
   }
 }
@@ -139,7 +139,7 @@ ts-item {
   text-shadow: 4px 4px 4px rgba(0, 0, 0, 20%);
 }
 
-@keyframes ts-fire {
+@keyframes ts-fire-flash {
   0% {
     color: var(--ts-enemy-color);
     text-shadow: 0px 0px 2px var(--ts-enemy-color);

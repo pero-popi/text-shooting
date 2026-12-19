@@ -1,4 +1,5 @@
 import { intersects, rectOf, type Rect } from '../core/rect'
+import { STATE_CLASSES } from '../ui/tags'
 
 /**
  * Side of one grid cell, in pixels. Characters are a few dozen pixels at
@@ -74,7 +75,7 @@ export class TargetSnapshot {
         const entry = this.#entries[index]!
         // Like v1.1.0, which measured at every shot, characters the page has
         // removed since the snapshot was taken cannot be hit
-        if (!entry.node.classList.contains('is-hide') && entry.node.isConnected && intersects(shot, entry.rect)) {
+        if (!entry.node.classList.contains(STATE_CLASSES.hide) && entry.node.isConnected && intersects(shot, entry.rect)) {
           best = entry
         }
       }

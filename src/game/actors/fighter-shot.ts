@@ -1,7 +1,8 @@
 import type { Actor, Frame } from '../core/loop'
 import type { Rect } from '../core/rect'
 import type { TargetSnapshot } from '../page/target-snapshot'
-import { TAGS } from '../ui/tags'
+import { RULES } from '../core/state'
+import { STATE_CLASSES, TAGS } from '../ui/tags'
 
 /**
  * Directions a fighter shot can fly in
@@ -37,11 +38,6 @@ export class ShotMetrics {
   /** Where a shown shot's bounding box sits relative to its style position */
   box: { dx: number, dy: number, width: number, height: number } | undefined
 }
-
-/**
- * Movement speed in pixels per frame
- */
-const SPEED = 5
 
 /**
  * A shot fired by the fighter. It is checked against the targets' positions
@@ -100,7 +96,7 @@ export class FighterShot implements Actor {
     const left = parseInt(fighter.node.style.left) + (fighter.size.width / 2) - (size.width / 2) - 6
     this.#node.style.top = top + 'px'
     this.#node.style.left = left + 'px'
-    this.#node.classList.add('is-active')
+    this.#node.classList.add(STATE_CLASSES.active)
     const box = metrics.box ??= FighterShot.#measureBox(this.#node, top, left)
     this.#start = { left: left + box.dx, top: top + box.dy, right: left + box.dx + box.width, bottom: top + box.dy + box.height }
   }
@@ -111,7 +107,7 @@ export class FighterShot implements Actor {
    * @returns False when the shot left the screen or hit an enemy
    */
   update (frame: Frame): boolean {
-    this.#position += SPEED
+    this.#position += RULES.fighterShotSpeed
     this.#node.style.transform = this.#transform()
     return !this.#hitTest(frame)
   }
@@ -207,7 +203,7 @@ export class FighterShot implements Actor {
     if (!enemy) {
       return false
     }
-    enemy.classList.add('is-hide')
+    enemy.classList.add(STATE_CLASSES.hide)
     enemy.dataset.target = 'false'
     this.#onDestroy(enemy)
     return true
