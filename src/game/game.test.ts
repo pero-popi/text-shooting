@@ -99,7 +99,7 @@ describe('resetting', () => {
     layout['ts-enemy-shot'] = layout['ts-fighter']!
     const game = createGame()
     game.start()
-    expect(document.querySelectorAll('ts-char.is-fire')).toHaveLength(1)
+    expect(document.querySelectorAll('ts-char.ts-fire')).toHaveLength(1)
     game.reset()
     advance(2000)
     expect(document.querySelectorAll('ts-enemy-shot')).toHaveLength(0)
@@ -158,7 +158,7 @@ describe('game over', () => {
     expect(barText('.count')).toBe('0/10')
     expect(barText('.hint')).toBe('もう一度遊ぶには［リセット］を押します。')
     expect(game.bar.resetButton.disabled).toBe(false)
-    expect(document.querySelector('ts-fighter')!.classList.contains('is-hide')).toBe(true)
+    expect(document.querySelector('ts-fighter')!.classList.contains('ts-hide')).toBe(true)
     expect(sound.played).toContain('gameOver')
   })
 

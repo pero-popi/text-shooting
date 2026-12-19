@@ -19,17 +19,13 @@ import {
   destroyEnemy,
   pickItem,
   resetGame,
+  RULES,
   startGame,
   takeDamage,
   useBomb,
   type GameState
 } from './core/state'
-import { BODY_CLASSES, TAGS } from './ui/tags'
-
-/**
- * Time between enemy attacks, in milliseconds
- */
-const ATTACK_INTERVAL = 300
+import { BODY_CLASSES, STATE_CLASSES, TAGS } from './ui/tags'
 
 /**
  * How long the bomb effect is shown, in milliseconds
@@ -310,7 +306,7 @@ export class Game {
     this.#loop.add(fighter)
     this.#loop.start()
     this.#attack = new EnemyAttack({
-      interval: ATTACK_INTERVAL,
+      interval: RULES.attackInterval,
       targets: () => this.#stage.targets(),
       viewportHeight: () => this.#stage.viewportHeight(),
       random: this.#random,
@@ -471,10 +467,10 @@ export class Game {
     this.#bar.render(state)
     document.body.classList.add(BODY_CLASSES.bombing)
     document.querySelectorAll(TAGS.enemyShot).forEach((node) => {
-      node.classList.add('is-hide')
+      node.classList.add(STATE_CLASSES.hide)
     })
     this.#stage.targets().forEach((node) => {
-      node.classList.add('is-hide')
+      node.classList.add(STATE_CLASSES.hide)
       node.dataset.target = 'false'
     })
     this.#sound.play('bomb')

@@ -24,7 +24,8 @@ ESLint (neostandard: no semicolons, 2 spaces, single quotes), `tsc` and stylelin
 - Named exports only (`export class Game`). The only default export is the WXT entry point.
 - Classes keep state in `#private` fields. Prefer small classes with one job.
 - Pass browser APIs and other outside things in through the constructor (as `Game` takes a `SettingsStore`, `Measure`, `Sound`, `random`). Tests then pass fakes instead of mocking globals.
-- Everything added to the page is named `ts-...` (elements `ts-char`, body classes `ts-playing`, CSS variables `--ts-...`, keyframes `ts-...`). Add new names to `src/game/ui/tags.ts`; `src/test/style.test.ts` checks `style.css` against it.
+- Everything added to the page is named `ts-...` (elements `ts-char`, body classes `ts-playing`, state classes `ts-hide`, CSS variables `--ts-...`, keyframes `ts-...`). Add new names to `src/game/ui/tags.ts` and use them from there, not as strings; `src/test/style.test.ts` checks `style.css` against it. Classes inside the shadow DOM panels (such as `is-low`) are not affected by the page and need no prefix.
+- Numbers that decide how the game plays (life, bombs, items, timing, speed) go in `RULES` in `src/game/core/state.ts`. How long an effect shows stays next to the code that draws it.
 - Text shown to the player goes in both `_locales/en` and `_locales/ja` and is read with `t()` from `@/i18n`.
 - JSDoc on exported functions and classes: one line of what it is, then `@param` / `@returns`. Comments explain why, not what.
 - Write code, comments, README and these instructions in English. Commit messages, release notes (Japanese first, then English) and `store/README.md` are in Japanese.

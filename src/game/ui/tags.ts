@@ -37,3 +37,17 @@ export const BODY_CLASSES = {
   /** While a bomb flashes the screen */
   bombing: 'ts-bombing'
 } as const
+
+/**
+ * Classes the game puts on its own elements on the page, to show their state
+ */
+export const STATE_CLASSES = {
+  /** Gone from the game: a destroyed character, a used shot, the fighter while hidden */
+  hide: 'ts-hide',
+  /** A character about to fire at the fighter */
+  fire: 'ts-fire',
+  /** A shot that is moving */
+  active: 'ts-active',
+  /** The fighter just after it was hit */
+  damage: 'ts-damage'
+} as const

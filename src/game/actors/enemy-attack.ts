@@ -1,9 +1,6 @@
 import { Scheduler } from '../core/scheduler'
-
-/**
- * Time from the warning until the shot is fired, in milliseconds
- */
-const WARNING_TIME = 500
+import { RULES } from '../core/state'
+import { STATE_CLASSES } from '../ui/tags'
 
 /**
  * How the enemies attack
@@ -23,7 +20,7 @@ export type EnemyAttackOptions = {
 
 /**
  * Makes a random target character attack at a fixed interval.
- * The character shows a warning, then fires after WARNING_TIME.
+ * The character shows a warning, then fires after RULES.attackWarning.
  */
 export class EnemyAttack {
   /**
@@ -107,14 +104,14 @@ export class EnemyAttack {
     const index = Math.floor(this.#options.random() * list.length)
     // index is always within range because list is not empty
     const enemy = list[index]!
-    if (enemy.classList.contains('is-hide')) {
+    if (enemy.classList.contains(STATE_CLASSES.hide)) {
       this.#attack()
       return
     }
     const rect = enemy.getBoundingClientRect()
     if (rect.top >= 0 && rect.bottom <= this.#options.viewportHeight()) {
-      enemy.classList.add('is-fire')
-      this.#pending.setTimeout(() => this.#options.fire(enemy), WARNING_TIME)
+      enemy.classList.add(STATE_CLASSES.fire)
+      this.#pending.setTimeout(() => this.#options.fire(enemy), RULES.attackWarning)
     }
     this.#chain.setTimeout(() => this.#attack(), this.#options.interval)
   }

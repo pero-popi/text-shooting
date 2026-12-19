@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { BODY_CLASSES, TAGS } from '@/game/ui/tags'
+import { BODY_CLASSES, STATE_CLASSES, TAGS } from '@/game/ui/tags'
 import { fromRoot } from './paths'
 
 const css = readFileSync(fromRoot('src/public/style.css'), 'utf8')
@@ -28,6 +28,18 @@ describe('style.css (loaded into the page)', () => {
   test('uses the body classes from tags.ts', () => {
     for (const name of Object.values(BODY_CLASSES)) {
       expect(css).toContain(`&.${name} {`)
+    }
+  })
+
+  test('uses only the classes from tags.ts, and all of the state classes', () => {
+    const classes = new Set([...css.matchAll(/&\.([\w-]+)/g)].map((match) => match[1]))
+    const known: string[] = [...Object.values(BODY_CLASSES), ...Object.values(STATE_CLASSES)]
+    expect(classes.size).toBeGreaterThan(0)
+    for (const name of classes) {
+      expect(known).toContain(name)
+    }
+    for (const name of Object.values(STATE_CLASSES)) {
+      expect(classes).toContain(name)
     }
   })
 

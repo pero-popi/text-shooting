@@ -106,7 +106,7 @@ describe('targets', () => {
     document.body.innerHTML = '<p>ab</p>'
     const stage = new Stage(document.body, fixedMeasure(visible))
     stage.create()
-    document.querySelector('ts-char')!.classList.add('is-hide')
+    document.querySelector('ts-char')!.classList.add('ts-hide')
     stage.setTarget()
     expect(stage.targets().map((node) => node.textContent)).toEqual(['b'])
   })
@@ -126,7 +126,7 @@ describe('restoring text', () => {
     document.body.innerHTML = '<p>Hello <b>World</b></p>'
     const stage = new Stage()
     stage.create()
-    document.querySelector('ts-char')!.classList.add('is-hide')
+    document.querySelector('ts-char')!.classList.add('ts-hide')
     stage.remove()
     expect(document.body.innerHTML).toBe('<p>Hello <b>World</b></p>')
   })
@@ -135,7 +135,7 @@ describe('restoring text', () => {
     document.body.innerHTML = '<p>ab</p>'
     const stage = new Stage()
     stage.create()
-    document.querySelectorAll('ts-char').forEach((node) => node.classList.add('is-hide'))
+    document.querySelectorAll('ts-char').forEach((node) => node.classList.add('ts-hide'))
     stage.remove()
     expect(document.querySelector('p')!.textContent).toBe('ab')
     expect(document.querySelectorAll('ts-char, ts-wrap')).toHaveLength(0)
@@ -190,7 +190,7 @@ describe('keeping the text exactly as it was', () => {
     const before = [p().firstChild, p().querySelector('b')!.firstChild]
     const stage = new Stage()
     stage.create()
-    document.querySelector('ts-char')!.classList.add('is-hide')
+    document.querySelector('ts-char')!.classList.add('ts-hide')
     stage.remove()
     expect([p().firstChild, p().querySelector('b')!.firstChild]).toEqual(before)
     expect(before.every((node, i) => node === [p().firstChild, p().querySelector('b')!.firstChild][i])).toBe(true)
@@ -229,7 +229,7 @@ describe('the kept target list', () => {
     stage.setTarget()
     const chars = document.querySelectorAll<HTMLElement>('ts-char')
     for (const index of [1, 4, 6]) {
-      chars[index]!.classList.add('is-hide')
+      chars[index]!.classList.add('ts-hide')
       chars[index]!.dataset.target = 'false'
     }
     expect(stage.targets()).toEqual(searched())

@@ -1,11 +1,7 @@
 import type { Actor, Frame } from '../core/loop'
 import { intersects, type Rect } from '../core/rect'
-import { TAGS } from '../ui/tags'
-
-/**
- * Movement speed in pixels per frame
- */
-const SPEED = 5
+import { RULES } from '../core/state'
+import { STATE_CLASSES, TAGS } from '../ui/tags'
 
 /**
  * A shot fired by an enemy character. It flies straight towards where the
@@ -61,7 +57,7 @@ export class EnemyShot implements Actor {
     const rect = enemy.getBoundingClientRect()
     this.#node.style.top = rect.top + (rect.height / 2) - (rect.height / 2) - 2 + 'px'
     this.#node.style.left = rect.left + (rect.width / 2) - (rect.width / 2) - 2 + 'px'
-    this.#node.classList.add('is-active')
+    this.#node.classList.add(STATE_CLASSES.active)
     const fighterRect = fighter()
     const nodeRect = this.#node.getBoundingClientRect()
     this.#angle = Math.atan2((fighterRect.top - nodeRect.top), (fighterRect.left - nodeRect.left))
@@ -77,7 +73,7 @@ export class EnemyShot implements Actor {
    * Hide the shot (used by bombs). It is removed on the next frame.
    */
   hide (): void {
-    this.#node.classList.add('is-hide')
+    this.#node.classList.add(STATE_CLASSES.hide)
   }
 
   /**
@@ -93,11 +89,11 @@ export class EnemyShot implements Actor {
    * @returns False when the shot is hidden, left the screen or hit the fighter
    */
   update (frame: Frame): boolean {
-    if (!this.#placed || this.#node.classList.contains('is-hide')) {
+    if (!this.#placed || this.#node.classList.contains(STATE_CLASSES.hide)) {
       return false
     }
-    this.#top += Math.sin(this.#angle) * SPEED
-    this.#left += Math.cos(this.#angle) * SPEED
+    this.#top += Math.sin(this.#angle) * RULES.enemyShotSpeed
+    this.#left += Math.cos(this.#angle) * RULES.enemyShotSpeed
     this.#node.style.top = this.#top + 'px'
     this.#node.style.left = this.#left + 'px'
     return !this.#hitTest(frame)

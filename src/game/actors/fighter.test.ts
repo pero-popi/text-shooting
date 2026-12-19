@@ -14,15 +14,15 @@ class SilentSound extends Sound {
 function chromeLikeLayout () {
   const reads = vi.fn()
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
-    return this.classList.contains('is-hide') ? 0 : 30
+    return this.classList.contains('ts-hide') ? 0 : 30
   })
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
-    return this.classList.contains('is-hide') ? 0 : 30
+    return this.classList.contains('ts-hide') ? 0 : 30
   })
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     reads()
     const element = this as HTMLElement
-    if (element.classList.contains('is-hide')) {
+    if (element.classList.contains('ts-hide')) {
       return new DOMRect(0, 0, 0, 0)
     }
     return new DOMRect(parseFloat(element.style.left), parseFloat(element.style.top), 30, 30)

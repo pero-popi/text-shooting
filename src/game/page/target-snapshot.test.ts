@@ -29,7 +29,7 @@ function targets (rects: Rect[]): { nodes: HTMLElement[], rects: Map<HTMLElement
  * destroyed and overlaps the shot
  */
 function bruteForce (nodes: HTMLElement[], rects: Map<HTMLElement, Rect>, shot: Rect): HTMLElement | undefined {
-  return nodes.find((node) => !node.classList.contains('is-hide') && intersects(shot, rects.get(node)!))
+  return nodes.find((node) => !node.classList.contains('ts-hide') && intersects(shot, rects.get(node)!))
 }
 
 describe('TargetSnapshot', () => {
@@ -40,7 +40,7 @@ describe('TargetSnapshot', () => {
         box(next() * 1300 - 100, next() * 900 - 100, 4 + next() * 30, 4 + next() * 30))
       const { nodes, rects } = targets(layout)
       nodes.forEach((node) => {
-        if (next() < 0.3) node.classList.add('is-hide')
+        if (next() < 0.3) node.classList.add('ts-hide')
       })
       const snapshot = new TargetSnapshot(nodes, (node) => rects.get(node)!)
       for (let i = 0; i < 300; i++) {
@@ -55,7 +55,7 @@ describe('TargetSnapshot', () => {
     const { nodes, rects } = targets([box(100, 100, 10, 10), box(0, 0, 200, 200), box(105, 105, 10, 10)])
     const snapshot = new TargetSnapshot(nodes, (node) => rects.get(node)!)
     expect(snapshot.hit(box(106, 106, 2, 2))).toBe(nodes[0])
-    nodes[0]!.classList.add('is-hide')
+    nodes[0]!.classList.add('ts-hide')
     expect(snapshot.hit(box(106, 106, 2, 2))).toBe(nodes[1])
   })
 

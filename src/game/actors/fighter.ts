@@ -3,12 +3,8 @@ import { DEFAULT_FIGHTER, fighterSkin, type FighterSkin } from './fighter-skins'
 import { EMPTY_RECT, type Rect } from '../core/rect'
 import { Scheduler } from '../core/scheduler'
 import type { Sound } from '../sound'
-import { BODY_CLASSES, PANEL_TAGS, TAGS } from '../ui/tags'
-
-/**
- * Time between shots while Z is held, in milliseconds
- */
-const SHOT_INTERVAL = 100
+import { RULES } from '../core/state'
+import { BODY_CLASSES, PANEL_TAGS, STATE_CLASSES, TAGS } from '../ui/tags'
 
 /**
  * How long the damage effect is shown, in milliseconds
@@ -123,7 +119,7 @@ export class Fighter implements Actor {
    * Whether the fighter is hidden (mouse outside the page, or game over)
    */
   get hidden (): boolean {
-    return this.#node.classList.contains('is-hide')
+    return this.#node.classList.contains(STATE_CLASSES.hide)
   }
 
   /**
@@ -166,7 +162,7 @@ export class Fighter implements Actor {
       focused.blur()
     }
     document.body.appendChild(this.#node)
-    this.#node.classList.remove('is-hide')
+    this.#node.classList.remove(STATE_CLASSES.hide)
     document.body.classList.add(BODY_CLASSES.playing)
     // Listen on window in the capture phase, before the page and its input
     // fields, so that Z and X always go to the game while it is being played
@@ -195,7 +191,7 @@ export class Fighter implements Actor {
     this.#scheduler.addEventListener(document, 'mouseover', (event) => this.#setPosition(event))
     this.#scheduler.addEventListener(document, 'mousemove', (event) => this.#setPosition(event))
     this.#scheduler.addEventListener(document, 'mouseout', () => {
-      this.#node.classList.add('is-hide')
+      this.#node.classList.add(STATE_CLASSES.hide)
     })
     this.#measure()
   }
@@ -218,9 +214,9 @@ export class Fighter implements Actor {
       return false
     }
     this.#scheduler.clearTimeout(this.#damageTimer)
-    this.#node.classList.add('is-damage')
+    this.#node.classList.add(STATE_CLASSES.damage)
     this.#damageTimer = this.#scheduler.setTimeout(() => {
-      this.#node.classList.remove('is-damage')
+      this.#node.classList.remove(STATE_CLASSES.damage)
     }, DAMAGE_EFFECT)
     return true
   }
@@ -231,7 +227,7 @@ export class Fighter implements Actor {
   stop (): void {
     this.#scheduler.clear()
     this.#isAttack = false
-    this.#node.classList.add('is-hide')
+    this.#node.classList.add(STATE_CLASSES.hide)
     document.body.classList.remove(BODY_CLASSES.playing)
   }
 
@@ -294,11 +290,11 @@ export class Fighter implements Actor {
     // outside their shadow roots, events inside them have the host element
     // as their target.
     if (event.target instanceof Element && PANEL_TAGS.includes(event.target.localName)) {
-      this.#node.classList.add('is-hide')
+      this.#node.classList.add(STATE_CLASSES.hide)
       return
     }
     if (this.hidden) {
-      this.#node.classList.remove('is-hide')
+      this.#node.classList.remove(STATE_CLASSES.hide)
     }
   }
 
@@ -324,7 +320,7 @@ export class Fighter implements Actor {
     if (this.#isAttack) {
       this.#shotTimer = this.#scheduler.setTimeout(() => {
         this.#shot()
-      }, SHOT_INTERVAL)
+      }, RULES.shotInterval)
     }
   }
 
