@@ -29,8 +29,19 @@ export type ShotOrigin = {
 }
 
 /**
- * Measurements shared by every shot of a game. CSS fixes them, so they are
- * read from the first shot only and never again.
+ * How a fighter's shots look and where they start (a FighterSkin)
+ */
+export type ShotLook = {
+  /** Glyph of the shot, such as ● or 🔥 */
+  shot: string
+  /** px to move the start to the right */
+  shotX: number
+}
+
+/**
+ * Measurements shared by every shot of a game. CSS fixes them (whatever the
+ * glyph, a shot's box is as wide as ●), so they are read from the first
+ * shot only and never again.
  */
 export class ShotMetrics {
   /** clientWidth / clientHeight of a shot before it is shown */
@@ -78,22 +89,26 @@ export class FighterShot implements Actor {
 
   /**
    * @param fighter Fighter the shot is fired from
+   * @param look How the fighter's shots look and where they start
    * @param direction Direction
    * @param targets Targets and where they are now
    * @param metrics Measurements shared by every shot of the game
    * @param onDestroy Called when the shot destroys an enemy
    */
-  constructor (fighter: ShotOrigin, direction: ShotDirection, targets: TargetSnapshot, metrics: ShotMetrics, onDestroy: (enemy: HTMLElement) => void) {
+  constructor (fighter: ShotOrigin, look: ShotLook, direction: ShotDirection, targets: TargetSnapshot, metrics: ShotMetrics, onDestroy: (enemy: HTMLElement) => void) {
     this.#direction = direction
     this.#targets = targets
     this.#onDestroy = onDestroy
     this.#node = document.createElement(TAGS.fighterShot)
-    this.#node.innerHTML = '●'
+    this.#node.textContent = look.shot
+    if (/\p{Extended_Pictographic}/u.test(look.shot)) {
+      this.#node.classList.add(STATE_CLASSES.emoji)
+    }
     document.body.appendChild(this.#node)
     // Like v1.1.0, the shot's size is read before it is shown
     const size = metrics.size ??= { width: this.#node.clientWidth, height: this.#node.clientHeight }
     const top = parseInt(fighter.node.style.top) + (fighter.size.height / 2) - (size.height / 2) - 6
-    const left = parseInt(fighter.node.style.left) + (fighter.size.width / 2) - (size.width / 2) - 6
+    const left = parseInt(fighter.node.style.left) + (fighter.size.width / 2) - (size.width / 2) - 6 + look.shotX
     this.#node.style.top = top + 'px'
     this.#node.style.left = left + 'px'
     this.#node.classList.add(STATE_CLASSES.active)

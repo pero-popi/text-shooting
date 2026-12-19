@@ -3,6 +3,7 @@ import {
   advance,
   barText,
   createGame,
+  enemyShotsHit,
   FAR_AWAY,
   key,
   layout,
@@ -16,7 +17,7 @@ describe('playing', () => {
   test('a hit lowers life and shot level, and plays the damage sound', () => {
     const game = createGame()
     game.start()
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(520)
     expect(game.state.life).toBe(9)
     expect(game.state.shotLevel).toBe(0)
@@ -28,7 +29,7 @@ describe('playing', () => {
     const game = createGame()
     game.start()
     document.dispatchEvent(new MouseEvent('mouseout'))
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(2000)
     expect(game.state.life).toBe(10)
   })
@@ -138,7 +139,7 @@ describe('keys while playing', () => {
   test('after game over, Z and X are left to the page', () => {
     const game = createGame()
     game.start()
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(5000)
     expect(game.state.phase).toBe('gameover')
     expect(press(document.body, 'KeyZ').defaultPrevented).toBe(false)
@@ -175,7 +176,7 @@ describe('the mouse over the control bar', () => {
     move(game.bar.host)
     key('keydown', 'KeyZ')
     expect(sound.played).not.toContain('shot')
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(2000)
     expect(game.state.life).toBe(10)
   })
@@ -294,5 +295,56 @@ describe('reading the layout', () => {
     // The fighter and its shots are measured once per game
     expect(reads['ts-fighter']).toBe(1)
     expect(reads['ts-fighter-shot']).toBe(1)
+  })
+})
+
+describe('fighter shots', () => {
+  const shotGlyphs = () => [...document.querySelectorAll('ts-fighter-shot')].map((shot) => shot.textContent)
+
+  test('the airplane fires ●, and the dragon fires 🔥', () => {
+    const game = createGame(0)
+    game.start()
+    key('keydown', 'KeyZ')
+    expect(shotGlyphs()).toEqual(['●', '●', '●'])
+    expect(document.querySelectorAll('ts-fighter-shot.ts-emoji')).toHaveLength(0)
+    key('keyup', 'KeyZ')
+    game.reset()
+    game.chooseFighter('dragon')
+    game.start()
+    key('keydown', 'KeyZ')
+    expect(shotGlyphs()).toEqual(['🔥', '🔥', '🔥'])
+    // Emoji are drawn smaller to look as large as ●
+    expect(document.querySelectorAll('ts-fighter-shot.ts-emoji')).toHaveLength(3)
+  })
+
+  test('choosing another fighter while playing changes only the shots fired after it', () => {
+    const game = createGame(0)
+    game.start()
+    key('keydown', 'KeyZ')
+    game.chooseFighter('fish')
+    advance(100)
+    key('keyup', 'KeyZ')
+    expect(shotGlyphs()).toEqual(['●', '●', '●', '🫧', '🫧', '🫧'])
+  })
+
+  test('shots are measured once per game, even when the fighter changes', () => {
+    const reads = vi.fn()
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const tag = this.tagName.toLowerCase()
+      if (tag === 'ts-fighter-shot') {
+        reads()
+      }
+      const [left, top, size] = layout[tag] ?? [0, 0, 0]
+      return new DOMRect(left, top, size, size)
+    })
+    const game = createGame(0)
+    game.start()
+    for (const id of ['fish', 'airplane', 'fish', 'airplane'] as const) {
+      key('keydown', 'KeyZ')
+      key('keyup', 'KeyZ')
+      game.chooseFighter(id)
+      advance(200)
+    }
+    expect(reads).toHaveBeenCalledTimes(1)
   })
 })

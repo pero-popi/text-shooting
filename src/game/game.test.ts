@@ -5,6 +5,7 @@ import {
   barText,
   centerText,
   createGame,
+  enemyShotsHit,
   FAR_AWAY,
   key,
   layout,
@@ -96,7 +97,7 @@ describe('resetting', () => {
   })
 
   test('a warned enemy shot does nothing after reset', () => {
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     const game = createGame()
     game.start()
     expect(document.querySelectorAll('ts-char.ts-fire')).toHaveLength(1)
@@ -146,7 +147,7 @@ describe('game over', () => {
     game.start()
     key('keydown', 'KeyZ')
     key('keyup', 'KeyZ')
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(5000)
     expect(game.state.phase).toBe('gameover')
     expect(game.state.life).toBe(0)
@@ -165,7 +166,7 @@ describe('game over', () => {
   test('Play again resets the game and goes back to the start screen', () => {
     const game = createGame(3)
     game.start()
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(5000)
     expect(game.state.phase).toBe('gameover')
     game.center.againButton.click()
@@ -178,7 +179,7 @@ describe('game over', () => {
   test('after game over, new attacks stop and keys do nothing', () => {
     const game = createGame()
     game.start()
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(5000)
     expect(game.state.phase).toBe('gameover')
     resetRandomCalls()
@@ -191,7 +192,7 @@ describe('game over', () => {
   test('starting is ignored after game over until reset', () => {
     const game = createGame()
     game.start()
-    layout['ts-enemy-shot'] = layout['ts-fighter']!
+    enemyShotsHit()
     advance(5000)
     expect(game.start()).toBe(false)
     game.reset()
@@ -211,7 +212,7 @@ describe('dispose', () => {
       advance(200)
     }
     if (phase === 'gameover') {
-      layout['ts-enemy-shot'] = layout['ts-fighter']!
+      enemyShotsHit()
       advance(5000)
       expect(game.state.phase).toBe('gameover')
     }
@@ -251,7 +252,7 @@ describe('the End button', () => {
       advance(200)
     }
     if (phase === 'gameover') {
-      layout['ts-enemy-shot'] = layout['ts-fighter']!
+      enemyShotsHit()
       advance(5000)
       expect(game.state.phase).toBe('gameover')
     }

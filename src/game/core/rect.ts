@@ -45,3 +45,20 @@ export function rectOf (element: Element): Rect {
 export function intersects (a: Rect, b: Rect): boolean {
   return a.left < b.right && a.top < b.bottom && a.right > b.left && a.bottom > b.top
 }
+
+/**
+ * Whether the circle inside a square box overlaps a rectangle. Shapes that
+ * only touch do not overlap.
+ * @param circle Box of the circle (its width is the diameter)
+ * @param rect Rect
+ * @returns True if they overlap
+ */
+export function circleIntersects (circle: Rect, rect: Rect): boolean {
+  const radius = (circle.right - circle.left) / 2
+  const cx = circle.left + radius
+  const cy = circle.top + radius
+  // The point of the rectangle nearest to the centre
+  const x = Math.min(Math.max(cx, rect.left), rect.right)
+  const y = Math.min(Math.max(cy, rect.top), rect.bottom)
+  return (cx - x) ** 2 + (cy - y) ** 2 < radius ** 2
+}

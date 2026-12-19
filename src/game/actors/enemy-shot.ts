@@ -1,13 +1,20 @@
 import type { Actor, Frame } from '../core/loop'
-import { intersects, type Rect } from '../core/rect'
+import { circleIntersects, type Rect } from '../core/rect'
 import { RULES } from '../core/state'
 import { STATE_CLASSES, TAGS } from '../ui/tags'
 
 /**
- * A shot fired by an enemy character. It flies straight towards where the
- * fighter was when it was fired. Its position is read once when it is
- * fired and then kept here, so it never reads the page's layout while it
- * moves.
+ * Smallest font size of a shot in px (the size every shot had before
+ * shots followed the enemy's font size). style.css draws the dot from it.
+ */
+const MIN_FONT_SIZE = 20
+
+/**
+ * A shot fired by an enemy character: a dot that hits where it is drawn.
+ * It is sized by the character's font (at least MIN_FONT_SIZE), starts with
+ * its centre on the character's centre, and flies straight towards where the fighter was when it was
+ * fired. Its position is read once when it is fired and then kept here, so
+ * it never reads the page's layout while it moves.
  */
 export class EnemyShot implements Actor {
   /**
@@ -39,6 +46,13 @@ export class EnemyShot implements Actor {
   #height: number
 
   /**
+   * Where the box sits relative to the style position (0 in Chrome; kept so
+   * the box is right whatever the page does to it)
+   */
+  #dx: number
+  #dy: number
+
+  /**
    * Called when the shot hits the fighter
    */
   #onHitFighter: () => void
@@ -52,21 +66,25 @@ export class EnemyShot implements Actor {
     this.#fighter = fighter
     this.#onHitFighter = onHitFighter
     this.#node = document.createElement(TAGS.enemyShot)
-    this.#node.innerHTML = '●'
     document.body.appendChild(this.#node)
     const rect = enemy.getBoundingClientRect()
-    this.#node.style.top = rect.top + (rect.height / 2) - (rect.height / 2) - 2 + 'px'
-    this.#node.style.left = rect.left + (rect.width / 2) - (rect.width / 2) - 2 + 'px'
+    // An enemy that is no longer on the page has a zero rect
+    this.#placed = rect.width !== 0 || rect.height !== 0
+    const fontSize = parseFloat(getComputedStyle(enemy).fontSize)
+    this.#node.style.fontSize = Math.max(MIN_FONT_SIZE, Number.isFinite(fontSize) ? fontSize : 0) + 'px'
+    this.#node.style.top = rect.top + 'px'
+    this.#node.style.left = rect.left + 'px'
     this.#node.classList.add(STATE_CLASSES.active)
-    const fighterRect = fighter()
     const nodeRect = this.#node.getBoundingClientRect()
-    this.#angle = Math.atan2((fighterRect.top - nodeRect.top), (fighterRect.left - nodeRect.left))
-    // An enemy that is no longer on the page has a zero rect, which puts the shot at (-2, -2)
-    this.#placed = nodeRect.top !== -2 && nodeRect.left !== -2
-    this.#top = nodeRect.top
-    this.#left = nodeRect.left
+    this.#dx = nodeRect.left - rect.left
+    this.#dy = nodeRect.top - rect.top
     this.#width = nodeRect.width
     this.#height = nodeRect.height
+    this.#top = rect.top + (rect.height / 2) - (this.#height / 2)
+    this.#left = rect.left + (rect.width / 2) - (this.#width / 2)
+    this.#write()
+    const fighterRect = fighter()
+    this.#angle = Math.atan2((fighterRect.top - this.#top), (fighterRect.left - this.#left))
   }
 
   /**
@@ -94,9 +112,16 @@ export class EnemyShot implements Actor {
     }
     this.#top += Math.sin(this.#angle) * RULES.enemyShotSpeed
     this.#left += Math.cos(this.#angle) * RULES.enemyShotSpeed
-    this.#node.style.top = this.#top + 'px'
-    this.#node.style.left = this.#left + 'px'
+    this.#write()
     return !this.#hitTest(frame)
+  }
+
+  /**
+   * Put the element where its box should be
+   */
+  #write (): void {
+    this.#node.style.top = this.#top - this.#dy + 'px'
+    this.#node.style.left = this.#left - this.#dx + 'px'
   }
 
   /**
@@ -116,7 +141,7 @@ export class EnemyShot implements Actor {
     if (shot.top < 0 || shot.top > frame.height || shot.left < 0 || shot.left > frame.width) {
       return true
     }
-    if (intersects(shot, this.#fighter())) {
+    if (circleIntersects(shot, this.#fighter())) {
       this.#onHitFighter()
       return true
     }

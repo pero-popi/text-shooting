@@ -4,10 +4,10 @@ import { Game } from './game'
 import {
   advance,
   createGame,
+  enemyShotsHit,
   fakeSettings,
   game,
   key,
-  layout,
   measure,
   RecordingSound,
   settings,
@@ -72,7 +72,7 @@ describe('turning sound on and off', () => {
     const game = createGame(300)
     if (phase !== 'idle') game.start()
     if (phase === 'gameover') {
-      layout['ts-enemy-shot'] = layout['ts-fighter']!
+      enemyShotsHit()
       advance(5000)
     }
     expect(game.state.phase).toBe(phase)
@@ -214,7 +214,7 @@ describe('choosing the fighter', () => {
     const game = gameWith(Promise.resolve('airplane'), 300)
     if (phase === 'gameover') {
       game.start()
-      layout['ts-enemy-shot'] = layout['ts-fighter']!
+      enemyShotsHit()
       advance(5000)
     }
     expect(game.state.phase).toBe(phase)

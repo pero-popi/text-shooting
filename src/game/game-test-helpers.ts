@@ -48,6 +48,13 @@ export type Layout = Record<string, [left: number, top: number, size: number]>
 
 export const FAR_AWAY: [number, number, number] = [-1000, -1000, 1]
 
+/**
+ * Size of enemy shots that leaves the screen at once: an enemy shot starts
+ * with its centre on its character, so a 1000px box sticks out above the
+ * screen and is removed on its first frame
+ */
+const OFF_SCREEN_SHOT: [number, number, number] = [0, 0, 1000]
+
 export let layout: Layout
 
 const visible: CharBox = { top: 10, bottom: 30, width: 10, height: 20 }
@@ -100,6 +107,15 @@ export function useSound (next: RecordingSound): void {
 export function useSettings (next: FakeSettings): FakeSettings {
   settings = next
   return next
+}
+
+/**
+ * Make enemy shots from now on hit the fighter on their first frame: the
+ * characters sit on the fighter, and shots fired from them stay on screen
+ */
+export function enemyShotsHit (): void {
+  layout['ts-char'] = layout['ts-fighter']!
+  layout['ts-enemy-shot'] = [0, 0, 20]
 }
 
 /**
@@ -159,7 +175,7 @@ export function setupGameTests (): void {
       'ts-fighter-shot': [100, 100, 10],
       'ts-fighter': [400, 400, 20],
       'ts-item': FAR_AWAY,
-      'ts-enemy-shot': FAR_AWAY
+      'ts-enemy-shot': OFF_SCREEN_SHOT
     }
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const [left, top, size] = layout[this.tagName.toLowerCase()] ?? [0, 0, 0]
