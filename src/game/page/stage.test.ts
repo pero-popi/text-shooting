@@ -111,6 +111,17 @@ describe('targets', () => {
     expect(stage.targets().map((node) => node.textContent)).toEqual(['b'])
   })
 
+  test('destroy() hides a character and takes it off the targets', () => {
+    document.body.innerHTML = '<p>ab</p>'
+    const stage = new Stage(document.body, fixedMeasure(visible))
+    stage.setTarget()
+    const [a, b] = stage.targets()
+    stage.destroy(a!)
+    expect(a!.classList.contains('ts-hide')).toBe(true)
+    expect(a!.dataset.target).toBe('false')
+    expect(stage.targets()).toEqual([b])
+  })
+
   test('setTarget also splits text that appeared after the game started', () => {
     document.body.innerHTML = '<p>a</p>'
     const stage = new Stage(document.body, fixedMeasure(visible))

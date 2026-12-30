@@ -1,7 +1,9 @@
 import { t } from '@/i18n'
-import { FIGHTER_SKINS, fighterSkin, type FighterId } from '../actors/fighter-skins'
+import { fighterSkin, type FighterId } from '../actors/fighter-skins'
 import styles from './control-bar.css?inline'
 import theme from './theme.css?inline'
+import { buttonElement, element, textElement } from './dom'
+import { FighterPicker } from './fighter-picker'
 import { applyShadowStyles, SHADOW_MODE } from './shadow'
 import { RULES, type GameState } from '../core/state'
 import { TAGS } from './tags'
@@ -71,7 +73,7 @@ export class ControlBar {
   /**
    * List of emoji to choose from, shown only while open
    */
-  #picker: HTMLElement
+  #picker = new FighterPicker()
 
   /**
    * Life gauge
@@ -102,51 +104,43 @@ export class ControlBar {
     this.host = document.createElement(TAGS.bar)
     this.root = this.host.attachShadow({ mode: SHADOW_MODE })
     applyShadowStyles(this.root, theme + styles)
-    const bar = ControlBar.#element('div', 'bar')
+    const bar = element('div', 'bar')
 
-    const top = ControlBar.#element('div', 'top')
-    const score = ControlBar.#element('div', 'score')
+    const top = element('div', 'top')
+    const score = element('div', 'score')
     score.append('SCORE')
     this.#score = document.createElement('span')
     score.appendChild(this.#score)
-    this.fighterButton = ControlBar.#button('fighter')
+    this.fighterButton = buttonElement('fighter')
     this.fighterButton.setAttribute('aria-label', t('fighter'))
     this.fighterButton.title = t('fighterTitle')
     top.append(score, this.fighterButton)
 
-    const life = ControlBar.#element('div', 'row life')
-    const gauge = ControlBar.#element('div', 'gauge')
-    this.#gauge = ControlBar.#element('div', 'fill')
+    const life = element('div', 'row life')
+    const gauge = element('div', 'gauge')
+    this.#gauge = element('div', 'fill')
     gauge.appendChild(this.#gauge)
-    this.#lifeCount = ControlBar.#element('div', 'count')
+    this.#lifeCount = element('div', 'count')
     life.append(ControlBar.#label(t('life')), gauge, this.#lifeCount)
 
-    const bombs = ControlBar.#element('div', 'row')
-    this.#bombs = ControlBar.#element('div', 'bombs')
+    const bombs = element('div', 'row')
+    this.#bombs = element('div', 'bombs')
     bombs.append(ControlBar.#label(t('bombs')), this.#bombs)
 
-    this.#picker = ControlBar.#element('div', 'picker')
-    this.pickerButtons = FIGHTER_SKINS.map((skin) => {
-      const button = ControlBar.#button('pick', skin.emoji)
-      button.dataset.fighter = skin.id
-      button.setAttribute('aria-label', t(skin.nameKey))
-      button.title = t(skin.nameKey)
-      return button
-    })
-    this.#picker.append(...this.pickerButtons)
+    this.pickerButtons = this.#picker.buttons
 
-    this.#hint = ControlBar.#element('div', 'hint')
+    this.#hint = element('div', 'hint')
 
-    const buttons = ControlBar.#element('div', 'buttons')
-    this.resetButton = ControlBar.#button('reset')
-    this.resetButton.append(ControlBar.#icon(ICONS.reset), ControlBar.#text(t('reset')))
-    this.soundButton = ControlBar.#button('sound')
+    const buttons = element('div', 'buttons')
+    this.resetButton = buttonElement('reset')
+    this.resetButton.append(ControlBar.#icon(ICONS.reset), textElement(t('reset')))
+    this.soundButton = buttonElement('sound')
     this.soundButton.title = t('soundTitle')
-    this.endButton = ControlBar.#button('end')
-    this.endButton.append(ControlBar.#icon(ICONS.end), ControlBar.#text(t('end')))
+    this.endButton = buttonElement('end')
+    this.endButton.append(ControlBar.#icon(ICONS.end), textElement(t('end')))
     buttons.append(this.resetButton, this.soundButton, this.endButton)
 
-    bar.append(top, life, bombs, this.#picker, this.#hint, buttons)
+    bar.append(top, life, bombs, this.#picker.node, this.#hint, buttons)
     this.root.appendChild(bar)
     this.renderSound(false)
     this.renderFighter('airplane')
@@ -193,7 +187,7 @@ export class ControlBar {
   renderSound (enabled: boolean): void {
     this.soundButton.replaceChildren(
       ControlBar.#icon(enabled ? ICONS.soundOn : ICONS.soundOff),
-      ControlBar.#text(enabled ? t('soundOn') : t('soundOff'))
+      textElement(enabled ? t('soundOn') : t('soundOff'))
     )
     this.soundButton.setAttribute('aria-pressed', String(enabled))
   }
@@ -204,23 +198,21 @@ export class ControlBar {
    */
   renderFighter (id: FighterId): void {
     this.fighterButton.textContent = fighterSkin(id).emoji
-    this.pickerButtons.forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.fighter === id))
-    })
+    this.#picker.render(id)
   }
 
   /**
    * Whether the list of emoji is open
    */
   get pickerOpen (): boolean {
-    return !this.#picker.hidden
+    return !this.#picker.node.hidden
   }
 
   /**
    * Open the list of emoji
    */
   openPicker (): void {
-    this.#picker.hidden = false
+    this.#picker.node.hidden = false
     this.fighterButton.setAttribute('aria-expanded', 'true')
   }
 
@@ -228,20 +220,8 @@ export class ControlBar {
    * Close the list of emoji
    */
   closePicker (): void {
-    this.#picker.hidden = true
+    this.#picker.node.hidden = true
     this.fighterButton.setAttribute('aria-expanded', 'false')
-  }
-
-  /**
-   * Create an element with a class
-   * @param tag Tag name
-   * @param className Class name
-   * @returns Element
-   */
-  static #element (tag: 'div', className: string): HTMLElement {
-    const element = document.createElement(tag)
-    element.className = className
-    return element
   }
 
   /**
@@ -250,20 +230,9 @@ export class ControlBar {
    * @returns Element
    */
   static #label (text: string): HTMLElement {
-    const label = ControlBar.#element('div', 'label')
+    const label = element('div', 'label')
     label.textContent = text
     return label
-  }
-
-  /**
-   * Create the text of a button
-   * @param text Text
-   * @returns Element
-   */
-  static #text (text: string): HTMLElement {
-    const span = document.createElement('span')
-    span.textContent = text
-    return span
   }
 
   /**
@@ -281,19 +250,5 @@ export class ControlBar {
       svg.appendChild(path)
     }
     return svg
-  }
-
-  /**
-   * Create a button
-   * @param name Name used by tests and styles
-   * @param label Text, if any
-   * @returns Button
-   */
-  static #button (name: string, label = ''): HTMLButtonElement {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.textContent = label
-    button.dataset.name = name
-    return button
   }
 }

@@ -35,6 +35,7 @@ describe('GameLoop', () => {
     loop.add(a)
     expect(a.updates).toBe(1)
     expect(loop.size).toBe(1)
+    expect(loop.actors).toEqual([a])
   })
 
   test('actors are updated once per frame, in the order they were added', () => {

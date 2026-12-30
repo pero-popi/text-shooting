@@ -49,6 +49,7 @@ describe('Fighter', () => {
     fighter.start()
     expect(fighter.node.style.top).toBe('185px')
     expect(fighter.node.style.left).toBe('85px')
+    expect(fighter.position).toEqual({ top: 185, left: 85 })
   })
 
   test('its box matches getBoundingClientRect while following the mouse', () => {

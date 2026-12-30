@@ -131,6 +131,13 @@ export class Fighter implements Actor {
   }
 
   /**
+   * Position written to the element's style, in pixels
+   */
+  get position (): { top: number, left: number } {
+    return { top: this.#top, left: this.#left }
+  }
+
+  /**
    * Bounding box on screen, as getBoundingClientRect would give it, without
    * reading the layout. A hidden fighter has an empty box, as in the DOM.
    */

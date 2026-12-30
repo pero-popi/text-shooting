@@ -126,6 +126,15 @@ export class Stage {
   }
 
   /**
+   * Destroy a character: it disappears and is no longer a target
+   * @param node Character
+   */
+  destroy (node: HTMLElement): void {
+    node.classList.add(STATE_CLASSES.hide)
+    node.dataset.target = 'false'
+  }
+
+  /**
    * Height of the viewport, measured the same way as the characters
    * @returns Height in pixels
    */
