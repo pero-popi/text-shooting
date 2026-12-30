@@ -3,6 +3,14 @@ import { RULES } from '../core/state'
 import { STATE_CLASSES } from '../ui/tags'
 
 /**
+ * How long a character is marked as warning, in milliseconds. At least as long
+ * as the ts-fire-flash animation in style.css, and shorter than
+ * RULES.attackInterval: the mark must be gone before the same character can
+ * be chosen again, or its flash would not start again.
+ */
+const WARNING_EFFECT = 200
+
+/**
  * How the enemies attack
  */
 export type EnemyAttackOptions = {
@@ -29,7 +37,7 @@ export class EnemyAttack {
   #chain = new Scheduler()
 
   /**
-   * Shots that have been warned but not fired yet
+   * Shots that have been warned but not fired yet, and the ends of warnings
    */
   #pending = new Scheduler()
 
@@ -111,6 +119,7 @@ export class EnemyAttack {
     const rect = enemy.getBoundingClientRect()
     if (rect.top >= 0 && rect.bottom <= this.#options.viewportHeight()) {
       enemy.classList.add(STATE_CLASSES.fire)
+      this.#pending.setTimeout(() => enemy.classList.remove(STATE_CLASSES.fire), WARNING_EFFECT)
       this.#pending.setTimeout(() => this.#options.fire(enemy), RULES.attackWarning)
     }
     this.#chain.setTimeout(() => this.#attack(), this.#options.interval)

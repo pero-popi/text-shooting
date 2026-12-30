@@ -179,15 +179,20 @@ export class Fighter implements Actor {
       }
     }, { capture: true })
     this.#scheduler.addEventListener(window, 'keyup', (event) => {
+      // Letting go of Z always stops firing, also when Ctrl, Alt or Meta was
+      // pressed in the meantime and the key itself is left to the page
+      if (event.code === 'KeyZ') {
+        this.#cancel()
+      }
       if (!Fighter.#isGameKey(event)) {
         return
       }
       event.preventDefault()
       event.stopPropagation()
-      if (event.code === 'KeyZ') {
-        this.#cancel()
-      }
     }, { capture: true })
+    // Without the focus (another window, or an iframe that was clicked), the
+    // page is not told when Z is let go
+    this.#scheduler.addEventListener(window, 'blur', () => this.#cancel())
     this.#scheduler.addEventListener(document, 'mouseover', (event) => this.#setPosition(event))
     this.#scheduler.addEventListener(document, 'mousemove', (event) => this.#setPosition(event))
     this.#scheduler.addEventListener(document, 'mouseout', () => {
@@ -309,14 +314,14 @@ export class Fighter implements Actor {
   }
 
   /**
-   * Fire once, then again after the shot interval while Z is held
+   * Fire once, then again after the shot interval while Z is held. A hidden
+   * fighter does not fire but keeps the timer, so it goes on when it is back.
    */
   #shot (): void {
-    if (this.hidden) {
-      return
+    if (!this.hidden) {
+      this.#actions.fire()
+      this.#sound.play('shot')
     }
-    this.#actions.fire()
-    this.#sound.play('shot')
     if (this.#isAttack) {
       this.#shotTimer = this.#scheduler.setTimeout(() => {
         this.#shot()

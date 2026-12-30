@@ -57,4 +57,21 @@ describe('enemy attack', () => {
     expect(fire).toHaveBeenCalledWith(enemy)
     attack.dispose()
   })
+
+  test('a character that attacks again warns again', () => {
+    const enemy = charAt(100)
+    const fire = vi.fn()
+    const attack = new EnemyAttack({ interval: 300, targets: () => [enemy], random: () => 0, fire, viewportHeight: () => 400 })
+    attack.start()
+    for (let round = 0; round < 3; round++) {
+      expect(enemy.classList.contains('ts-fire')).toBe(true)
+      // The flash is over before the next attack, so the class can start it again
+      vi.advanceTimersByTime(299)
+      expect(enemy.classList.contains('ts-fire')).toBe(false)
+      vi.advanceTimersByTime(1)
+    }
+    expect(fire).toHaveBeenCalledTimes(2)
+    attack.dispose()
+    expect(attack.activeTasks).toBe(0)
+  })
 })
