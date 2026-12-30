@@ -17,11 +17,13 @@ export const RULES = {
   attackWarning: 500,
   /** Time between the fighter's shots while Z is held, in milliseconds */
   shotInterval: 100,
-  /** Speed of the fighter's shots, in pixels per frame */
+  // Speeds are in pixels per 1/60 second (one frame at 60Hz), and are the same
+  // on every screen: actors multiply them by Frame.step
+  /** Speed of the fighter's shots */
   fighterShotSpeed: 5,
-  /** Speed of the enemies' shots, in pixels per frame */
+  /** Speed of the enemies' shots */
   enemyShotSpeed: 5,
-  /** Speed of items in x and y, in pixels per frame */
+  /** Speed of items in x and y */
   itemSpeedX: 2,
   itemSpeedY: 1
 } as const

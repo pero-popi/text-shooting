@@ -32,7 +32,7 @@ function enemy (fontSize = '16px'): HTMLElement {
   return node
 }
 
-const frame = { width: 800, height: 600 }
+const frame = { width: 800, height: 600, step: 1 }
 const box = (left: number, top: number, size: number): Rect => ({ left, top, right: left + size, bottom: top + size })
 
 afterEach(() => {
@@ -55,6 +55,14 @@ describe('EnemyShot', () => {
       // The fighter was 300px right and 300px down: 45 degrees
       expect(shot.rect.left).toBeCloseTo(198 + i * 5 * Math.SQRT1_2, 6)
     }
+  })
+
+  test('moves in proportion to the step', () => {
+    chromeLikeLayout()
+    const shot = new EnemyShot(enemy(), () => box(498, 400, 30), () => {})
+    shot.update({ ...frame, step: 0.5 })
+    shot.update({ ...frame, step: 0.5 })
+    expect(shot.rect.left).toBeCloseTo(198 + 5 * Math.SQRT1_2, 6)
   })
 
   test.each([['16px', 20], ['20px', 20], ['48px', 48]])('a character of %s fires a %ipx shot from its centre', (fontSize, size) => {

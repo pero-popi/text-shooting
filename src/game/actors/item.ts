@@ -97,14 +97,20 @@ export class Item implements Actor {
    * @returns False when the fighter picked the item up
    */
   update (frame: Frame): boolean {
-    this.#left += this.#speedX
-    this.#top += this.#speedY
+    this.#left += this.#speedX * frame.step
+    this.#top += this.#speedY * frame.step
     const radius = this.#radius
-    if (this.#left < 0 + radius || this.#left > frame.width - radius) {
-      this.#speedX = -this.#speedX
+    // At an edge it turns inwards. Only changing the sign would make it tremble
+    // there when the next step is too short to bring it back inside.
+    if (this.#left < radius) {
+      this.#speedX = RULES.itemSpeedX
+    } else if (this.#left > frame.width - radius) {
+      this.#speedX = -RULES.itemSpeedX
     }
-    if (this.#top < 0 + radius || this.#top > frame.height - radius) {
-      this.#speedY = -this.#speedY
+    if (this.#top < radius) {
+      this.#speedY = RULES.itemSpeedY
+    } else if (this.#top > frame.height - radius) {
+      this.#speedY = -RULES.itemSpeedY
     }
     this.#node.style.top = this.#top + 'px'
     this.#node.style.left = this.#left + 'px'

@@ -73,13 +73,14 @@ export class Scheduler {
 
   /**
    * Same as window.requestAnimationFrame, but tracked
-   * @param callback Function to call on the next frame
+   * @param callback Function to call on the next frame, with the frame's time
+   * in milliseconds
    * @returns Frame ID
    */
-  requestAnimationFrame (callback: () => void): number {
-    const id = requestAnimationFrame(() => {
+  requestAnimationFrame (callback: (time: number) => void): number {
+    const id = requestAnimationFrame((time) => {
       this.#frames.delete(id)
-      callback()
+      callback(time)
     })
     this.#frames.add(id)
     return id

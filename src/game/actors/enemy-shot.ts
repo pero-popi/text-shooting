@@ -110,8 +110,8 @@ export class EnemyShot implements Actor {
     if (!this.#placed || this.#node.classList.contains(STATE_CLASSES.hide)) {
       return false
     }
-    this.#top += Math.sin(this.#angle) * RULES.enemyShotSpeed
-    this.#left += Math.cos(this.#angle) * RULES.enemyShotSpeed
+    this.#top += Math.sin(this.#angle) * RULES.enemyShotSpeed * frame.step
+    this.#left += Math.cos(this.#angle) * RULES.enemyShotSpeed * frame.step
     this.#write()
     return !this.#hitTest(frame)
   }

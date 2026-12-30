@@ -27,7 +27,7 @@ function chromeLikeLayout () {
 
 const fighterOrigin = (top = 385, left = 285) => ({ position: { top, left }, size: { width: 30, height: 30 } })
 
-const frame = { width: 800, height: 600 }
+const frame = { width: 800, height: 600, step: 1 }
 const AIRPLANE = fighterSkin('airplane')
 const emptyTargets = () => new TargetSnapshot([])
 
@@ -70,6 +70,16 @@ describe('FighterShot', () => {
     for (let i = 0; i < 8; i++) shot.update(frame)
     expect(shot.rect.left).toBe(left - 10)
     expect(shot.rect.top).toBe(top - 40)
+  })
+
+  test('moves in proportion to the step', () => {
+    chromeLikeLayout()
+    const shot = new FighterShot(fighterOrigin(), AIRPLANE, 'upRight', emptyTargets(), new ShotMetrics(), () => {})
+    const { left, top } = shot.rect
+    shot.update({ ...frame, step: 0.5 })
+    shot.update({ ...frame, step: 0.5 })
+    expect(shot.rect.left).toBe(left + 1.25)
+    expect(shot.rect.top).toBe(top - 5)
   })
 
   test('a fighter between two pixels fires from the whole pixel, as before', () => {

@@ -131,7 +131,7 @@ export class FighterShot implements Actor {
    * @returns False when the shot left the screen or hit an enemy
    */
   update (frame: Frame): boolean {
-    this.#position += RULES.fighterShotSpeed
+    this.#position += RULES.fighterShotSpeed * frame.step
     const { x, y } = this.#offset()
     this.#node.style.transform = `translate(${x}px, ${y}px)`
     return !this.#hitTest(frame)
