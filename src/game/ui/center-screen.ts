@@ -8,10 +8,6 @@ import theme from './theme.css?inline'
 import { TAGS } from './tags'
 
 /**
- * Tag name of the element that holds the panel in the middle of the screen
- */
-
-/**
  * Which panel is shown
  */
 export type CenterMode = 'hidden' | 'start' | 'gameover'

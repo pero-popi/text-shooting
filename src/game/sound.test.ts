@@ -68,6 +68,25 @@ describe('Sound', () => {
     expect(damage.currentTime).toBe(0)
   })
 
+  test('a sound that cannot play is ignored', async () => {
+    const { sound, audio } = createSound()
+    const failed = vi.fn()
+    // Stands in for the promise of play(), to see that its failure is handled
+    audio('/sounds/shot.wav').play = () => {
+      const result = Promise.reject(new DOMException('interrupted by pause()', 'AbortError'))
+      const handle = result.catch.bind(result)
+      result.catch = (handler) => {
+        failed()
+        return handle(handler)
+      }
+      return result
+    }
+    sound.setEnabled(true)
+    sound.play('shot')
+    await Promise.resolve()
+    expect(failed).toHaveBeenCalledTimes(1)
+  })
+
   test('dispose() stops every sound', () => {
     const { sound, audios } = createSound()
     sound.dispose()

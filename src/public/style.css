@@ -36,12 +36,6 @@ body {
 
 ts-char {
   transition: opacity 0.3s;
-  &.ts-active {
-    position: fixed;
-    z-index: var(--ts-z-top);
-    display: flex;
-    align-items: center;
-  }
   &.ts-fire {
     animation: ts-fire-flash 0.2s none;
   }
@@ -78,9 +72,6 @@ ts-fighter {
     font-family: arial, sans-serif !important;
     line-height: 0;
   }
-  &.ts-active {
-    display: block;
-  }
   &.ts-hide {
     display: none;
   }
@@ -111,9 +102,6 @@ ts-fighter-shot {
   }
   &.ts-emoji {
     font-size: 11px;
-  }
-  &.ts-hide {
-    display: none;
   }
 }
 

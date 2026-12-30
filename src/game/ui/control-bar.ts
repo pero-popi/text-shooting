@@ -9,10 +9,6 @@ import { RULES, type GameState } from '../core/state'
 import { TAGS } from './tags'
 
 /**
- * Tag name of the element that holds the control bar
- */
-
-/**
  * Namespace of SVG elements
  */
 const SVG_NS = 'http://www.w3.org/2000/svg'

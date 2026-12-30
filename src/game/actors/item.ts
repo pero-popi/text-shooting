@@ -1,6 +1,6 @@
 import type { Actor, Frame } from '../core/loop'
 import { intersects, type Rect } from '../core/rect'
-import type { ItemKind } from '../core/state'
+import { RULES, type ItemKind } from '../core/state'
 import { TAGS } from '../ui/tags'
 
 /**
@@ -48,14 +48,14 @@ export class Item implements Actor {
   #top = 50
 
   /**
-   * Speed in X direction
+   * Speed in X direction; the sign changes when it bounces
    */
-  #speedX = 2
+  #speedX: number = RULES.itemSpeedX
 
   /**
-   * Speed in Y direction
+   * Speed in Y direction; the sign changes when it bounces
    */
-  #speedY = 1
+  #speedY: number = RULES.itemSpeedY
 
   /**
    * Called when the fighter picks the item up
@@ -72,7 +72,7 @@ export class Item implements Actor {
     this.#fighter = fighter
     this.#onPick = onPick
     this.#node = document.createElement(TAGS.item)
-    this.#node.innerHTML = ITEM_ICONS[kind]
+    this.#node.textContent = ITEM_ICONS[kind]
     document.body.appendChild(this.#node)
     // CSS fixes the item's size, so measure it once instead of every frame
     this.#radius = (this.#node.clientWidth / 2)

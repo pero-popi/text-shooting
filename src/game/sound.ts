@@ -72,7 +72,9 @@ export class Sound {
     }
     audio.pause()
     audio.currentTime = 0
-    audio.play()
+    // Fails when the next pause() comes before it has started, or when the page
+    // does not allow the file. The game goes on without the sound.
+    audio.play().catch(() => {})
   }
 
   /**
