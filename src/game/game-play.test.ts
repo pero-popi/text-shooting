@@ -47,6 +47,18 @@ describe('playing', () => {
     expect(document.body.classList.contains('ts-bombing')).toBe(false)
   })
 
+  test('a bomb removes the enemy shots on screen', () => {
+    const game = createGame()
+    game.start()
+    layout['ts-enemy-shot'] = [100, 100, 20]
+    advance(520)
+    expect(document.querySelectorAll('ts-enemy-shot')).toHaveLength(1)
+    key('keydown', 'KeyX')
+    vi.advanceTimersToNextFrame()
+    expect(document.querySelectorAll('ts-enemy-shot')).toHaveLength(0)
+    expect(game.state.life).toBe(10)
+  })
+
   test('without bombs, X does nothing', () => {
     const game = createGame()
     game.start()

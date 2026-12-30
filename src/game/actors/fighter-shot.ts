@@ -5,26 +5,35 @@ import { RULES } from '../core/state'
 import { STATE_CLASSES, TAGS } from '../ui/tags'
 
 /**
- * Directions a fighter shot can fly in
- * 1: up, 2: down, 3: left, 4: right,
- * 5: up-left, 6: up-right, 7: down-left, 8: down-right
+ * Directions a fighter shot can fly in: how far it moves in x and y for each
+ * pixel travelled. Every direction goes up or down.
  */
-export type ShotDirection = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+const DIRECTIONS = {
+  up: { x: 0, y: -1 },
+  upLeft: { x: -1 / 4, y: -1 },
+  upRight: { x: 1 / 4, y: -1 },
+  down: { x: 0, y: 1 },
+  downLeft: { x: -1 / 4, y: 1 },
+  downRight: { x: 1 / 4, y: 1 }
+} as const
+
+export type ShotDirection = keyof typeof DIRECTIONS
 
 /**
  * Directions fired at each shot level
  */
 export const SHOT_PATTERNS: Record<number, readonly ShotDirection[]> = {
-  0: [1],
-  1: [1, 5, 6],
-  2: [1, 2, 5, 6, 7, 8]
+  0: ['up'],
+  1: ['up', 'upLeft', 'upRight'],
+  2: ['up', 'down', 'upLeft', 'upRight', 'downLeft', 'downRight']
 }
 
 /**
  * What a shot needs to know about the fighter that fires it
  */
 export type ShotOrigin = {
-  node: HTMLElement
+  /** Position of its element on screen, before rotation */
+  position: { top: number, left: number }
   size: { width: number, height: number }
 }
 
@@ -83,7 +92,7 @@ export class FighterShot implements Actor {
   #position = 0
 
   /**
-   * Called when the shot destroys an enemy
+   * Called when the shot hits an enemy, which must destroy it at once
    */
   #onDestroy: (enemy: HTMLElement) => void
 
@@ -93,7 +102,7 @@ export class FighterShot implements Actor {
    * @param direction Direction
    * @param targets Targets and where they are now
    * @param metrics Measurements shared by every shot of the game
-   * @param onDestroy Called when the shot destroys an enemy
+   * @param onDestroy Called when the shot hits an enemy, to destroy it
    */
   constructor (fighter: ShotOrigin, look: ShotLook, direction: ShotDirection, targets: TargetSnapshot, metrics: ShotMetrics, onDestroy: (enemy: HTMLElement) => void) {
     this.#direction = direction
@@ -107,8 +116,8 @@ export class FighterShot implements Actor {
     document.body.appendChild(this.#node)
     // Like v1.1.0, the shot's size is read before it is shown
     const size = metrics.size ??= { width: this.#node.clientWidth, height: this.#node.clientHeight }
-    const top = parseInt(fighter.node.style.top) + (fighter.size.height / 2) - (size.height / 2) - 6
-    const left = parseInt(fighter.node.style.left) + (fighter.size.width / 2) - (size.width / 2) - 6 + look.shotX
+    const top = Math.trunc(fighter.position.top) + (fighter.size.height / 2) - (size.height / 2) - 6
+    const left = Math.trunc(fighter.position.left) + (fighter.size.width / 2) - (size.width / 2) - 6 + look.shotX
     this.#node.style.top = top + 'px'
     this.#node.style.left = left + 'px'
     this.#node.classList.add(STATE_CLASSES.active)
@@ -123,7 +132,8 @@ export class FighterShot implements Actor {
    */
   update (frame: Frame): boolean {
     this.#position += RULES.fighterShotSpeed
-    this.#node.style.transform = this.#transform()
+    const { x, y } = this.#offset()
+    this.#node.style.transform = `translate(${x}px, ${y}px)`
     return !this.#hitTest(frame)
   }
 
@@ -135,41 +145,12 @@ export class FighterShot implements Actor {
   }
 
   /**
-   * Movement from the start, as the transform moves the element
+   * Movement from the start
    * @returns Offset in x and y
    */
   #offset (): { x: number, y: number } {
-    const p = this.#position
-    const q = p / 4
-    switch (this.#direction) {
-      case 1: return { x: 0, y: -p }
-      case 2: return { x: 0, y: p }
-      case 3: return { x: -p, y: 0 }
-      case 4: return { x: p, y: 0 }
-      case 5: return { x: -q, y: -p }
-      case 6: return { x: q, y: -p }
-      case 7: return { x: -q, y: p }
-      case 8: return { x: q, y: p }
-    }
-  }
-
-  /**
-   * CSS transform for the current position
-   * @returns Transform
-   */
-  #transform (): string {
-    const p = this.#position
-    const q = p / 4
-    switch (this.#direction) {
-      case 1: return `translateY(-${p}px)`
-      case 2: return `translateY(${p}px)`
-      case 3: return `translateX(-${p}px)`
-      case 4: return `translateX(${p}px)`
-      case 5: return `translateY(-${p}px) translateX(-${q}px)`
-      case 6: return `translateY(-${p}px) translateX(${q}px)`
-      case 7: return `translateY(${p}px) translateX(-${q}px)`
-      case 8: return `translateY(${p}px) translateX(${q}px)`
-    }
+    const { x, y } = DIRECTIONS[this.#direction]
+    return { x: x * this.#position, y: y * this.#position }
   }
 
   /**
@@ -188,20 +169,7 @@ export class FighterShot implements Actor {
    * @returns True if it has left the screen
    */
   #isOffScreen (shot: Rect, frame: Frame): boolean {
-    switch (this.#direction) {
-      case 1:
-      case 5:
-      case 6:
-        return shot.top < 0
-      case 2:
-      case 7:
-      case 8:
-        return shot.top > frame.height
-      case 3:
-        return shot.left < 0
-      case 4:
-        return shot.left > frame.width
-    }
+    return DIRECTIONS[this.#direction].y < 0 ? shot.top < 0 : shot.top > frame.height
   }
 
   /**
@@ -218,8 +186,6 @@ export class FighterShot implements Actor {
     if (!enemy) {
       return false
     }
-    enemy.classList.add(STATE_CLASSES.hide)
-    enemy.dataset.target = 'false'
     this.#onDestroy(enemy)
     return true
   }

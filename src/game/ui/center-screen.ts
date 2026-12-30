@@ -1,6 +1,8 @@
 import { t } from '@/i18n'
-import { FIGHTER_SKINS, type FighterId } from '../actors/fighter-skins'
+import type { FighterId } from '../actors/fighter-skins'
 import styles from './center-screen.css?inline'
+import { buttonElement, element, textElement } from './dom'
+import { FighterPicker } from './fighter-picker'
 import { applyShadowStyles, SHADOW_MODE } from './shadow'
 import theme from './theme.css?inline'
 import { TAGS } from './tags'
@@ -63,6 +65,11 @@ export class CenterScreen {
   #over: HTMLElement
 
   /**
+   * List of emoji
+   */
+  #picker = new FighterPicker()
+
+  /**
    * Final score on the game over panel
    */
   #score: HTMLElement
@@ -86,26 +93,18 @@ export class CenterScreen {
     this.#choose = element('div', 'choose')
     const chooseTitle = element('p', 'choose-title')
     chooseTitle.textContent = t('chooseFighter')
-    const picker = element('div', 'picker')
-    this.pickerButtons = FIGHTER_SKINS.map((skin) => {
-      const button = buttonElement(skin.emoji, 'pick')
-      button.dataset.fighter = skin.id
-      button.setAttribute('aria-label', t(skin.nameKey))
-      button.title = t(skin.nameKey)
-      return button
-    })
-    picker.append(...this.pickerButtons)
+    this.pickerButtons = this.#picker.buttons
     const chooseNote = element('p', 'note')
     chooseNote.textContent = t('chooseLater')
-    this.#choose.append(chooseTitle, picker, chooseNote)
-    this.startButton = buttonElement('', 'start')
+    this.#choose.append(chooseTitle, this.#picker.node, chooseNote)
+    this.startButton = buttonElement('start')
     this.startButton.className = 'primary'
-    this.startButton.append(textElement('span', t('startGame')), keyElement('Enter', 'enter'))
+    this.startButton.append(textElement(t('startGame')), keyElement('Enter', 'enter'))
     const keys = element('div', 'keys')
     keys.append(
       keyHint('Z', t('shot')),
       keyHint('X', t('bomb')),
-      textElement('span', t('moveWithMouse'))
+      textElement(t('moveWithMouse'))
     )
     this.#start.append(title, tagline, this.#choose, this.startButton, keys)
 
@@ -121,9 +120,9 @@ export class CenterScreen {
     const destroyed = element('div', 'destroyed')
     destroyed.textContent = t('destroyedText')
     result.append(scoreLabel, this.#score, destroyed)
-    this.againButton = buttonElement('', 'again')
+    this.againButton = buttonElement('again')
     this.againButton.className = 'primary'
-    this.againButton.append(textElement('span', t('playAgain')), keyElement('Enter', 'enter'))
+    this.againButton.append(textElement(t('playAgain')), keyElement('Enter', 'enter'))
     const againNote = element('p', 'note')
     againNote.textContent = t('playAgainNote')
     this.#over.append(overTitle, overText, result, this.againButton, againNote)
@@ -203,9 +202,7 @@ export class CenterScreen {
    * @param id Chosen fighter
    */
   renderFighter (id: FighterId): void {
-    this.pickerButtons.forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.fighter === id))
-    })
+    this.#picker.render(id)
   }
 
   /**
@@ -216,30 +213,6 @@ export class CenterScreen {
     this.#start.hidden = this.#mode !== 'start'
     this.#over.hidden = this.#mode !== 'gameover'
   }
-}
-
-/**
- * Create an element with a class
- * @param tag Tag name
- * @param className Class name
- * @returns Element
- */
-function element (tag: 'div' | 'p' | 'section', className: string): HTMLElement {
-  const node = document.createElement(tag)
-  node.className = className
-  return node
-}
-
-/**
- * Create an element with text
- * @param tag Tag name
- * @param text Text
- * @returns Element
- */
-function textElement (tag: 'span', text: string): HTMLElement {
-  const node = document.createElement(tag)
-  node.textContent = text
-  return node
 }
 
 /**
@@ -267,18 +240,4 @@ function keyHint (key: string, label: string): HTMLElement {
   const node = document.createElement('span')
   node.append(keyElement(key), ` ${label}`)
   return node
-}
-
-/**
- * Create a button
- * @param label Label
- * @param name Name used by tests and styles
- * @returns Button
- */
-function buttonElement (label: string, name: string): HTMLButtonElement {
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.textContent = label
-  button.dataset.name = name
-  return button
 }

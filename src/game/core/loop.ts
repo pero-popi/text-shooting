@@ -75,6 +75,13 @@ export class GameLoop {
   }
 
   /**
+   * Actors in the loop, in the order they were added
+   */
+  get actors (): readonly Actor[] {
+    return this.#actors
+  }
+
+  /**
    * Add an actor. Like the original per-actor loops, the actor moves its
    * first frame immediately.
    * @param actor Actor

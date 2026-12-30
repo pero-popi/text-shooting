@@ -25,7 +25,7 @@ import {
   useBomb,
   type GameState
 } from './core/state'
-import { BODY_CLASSES, STATE_CLASSES, TAGS } from './ui/tags'
+import { BODY_CLASSES } from './ui/tags'
 
 /**
  * How long the bomb effect is shown, in milliseconds
@@ -399,7 +399,7 @@ export class Game {
     // Like v1.0.0, every shot of a round is created before any of them moves
     // The shot is chosen when it is fired, so shots already flying keep theirs
     const look = fighterSkin(this.#preferences.fighterId)
-    const shots = directions.map((direction) => new FighterShot(fighter, look, direction, targets, this.#shotMetrics, () => this.#destroy()))
+    const shots = directions.map((direction) => new FighterShot(fighter, look, direction, targets, this.#shotMetrics, (enemy) => this.#destroy(enemy)))
     shots.forEach((shot) => this.#loop.add(shot))
   }
 
@@ -414,9 +414,11 @@ export class Game {
   }
 
   /**
-   * A fighter shot destroyed an enemy
+   * A fighter shot hit an enemy
+   * @param enemy Character that was hit
    */
-  #destroy (): void {
+  #destroy (enemy: HTMLElement): void {
+    this.#stage.destroy(enemy)
     const { state, spawnItem } = destroyEnemy(this.#state)
     this.#state = state
     this.#bar.render(state)
@@ -469,13 +471,12 @@ export class Game {
     this.#state = state
     this.#bar.render(state)
     document.body.classList.add(BODY_CLASSES.bombing)
-    document.querySelectorAll(TAGS.enemyShot).forEach((node) => {
-      node.classList.add(STATE_CLASSES.hide)
-    })
-    this.#stage.targets().forEach((node) => {
-      node.classList.add(STATE_CLASSES.hide)
-      node.dataset.target = 'false'
-    })
+    for (const actor of this.#loop.actors) {
+      if (actor instanceof EnemyShot) {
+        actor.hide()
+      }
+    }
+    this.#stage.targets().forEach((node) => this.#stage.destroy(node))
     this.#sound.play('bomb')
     this.#session.setTimeout(() => {
       document.body.classList.remove(BODY_CLASSES.bombing)
