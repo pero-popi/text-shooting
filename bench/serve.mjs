@@ -1,5 +1,6 @@
 // Serves the bench/ folder on http://localhost:5174/ for comparing frame rates.
-// Uses only Node.js built-ins, so it needs no extra packages.
+// Uses only Node.js built-ins, so it needs no extra packages. Only this computer
+// can reach it.
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
@@ -22,6 +23,6 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end('Not found')
   }
-}).listen(port, () => {
+}).listen(port, '127.0.0.1', () => {
   console.log(`Bench page: http://localhost:${port}/`)
 })

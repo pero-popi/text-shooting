@@ -20,7 +20,10 @@ export const RULES = {
   /** Speed of the fighter's shots, in pixels per frame */
   fighterShotSpeed: 5,
   /** Speed of the enemies' shots, in pixels per frame */
-  enemyShotSpeed: 5
+  enemyShotSpeed: 5,
+  /** Speed of items in x and y, in pixels per frame */
+  itemSpeedX: 2,
+  itemSpeedY: 1
 } as const
 
 /**

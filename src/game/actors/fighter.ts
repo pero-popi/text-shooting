@@ -267,8 +267,8 @@ export class Fighter implements Actor {
    */
   #place (): void {
     const { width, height } = this.size
-    this.#top = this.#mouse.y - (width / 2)
-    this.#left = this.#mouse.x - (height / 2)
+    this.#top = this.#mouse.y - (height / 2)
+    this.#left = this.#mouse.x - (width / 2)
     this.#node.style.top = this.#top + 'px'
     this.#node.style.left = this.#left + 'px'
   }
