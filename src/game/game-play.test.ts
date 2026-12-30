@@ -190,6 +190,71 @@ describe('the mouse over the control bar', () => {
   })
 })
 
+describe('holding Z', () => {
+  const move = (target: EventTarget) =>
+    target.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 50, clientY: 60 }))
+
+  const shots = () => sound.played.filter((name) => name === 'shot').length
+
+  test('stops firing over the bar and goes on after coming back', () => {
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    vi.advanceTimersByTime(250)
+    expect(shots()).toBe(3)
+    move(game.bar.host)
+    vi.advanceTimersByTime(300)
+    expect(shots()).toBe(3)
+    move(document.querySelector('p')!)
+    vi.advanceTimersByTime(200)
+    expect(shots()).toBe(5)
+  })
+
+  test('a short visit to the bar does not double the fire rate', () => {
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    vi.advanceTimersByTime(50)
+    move(game.bar.host)
+    move(document.querySelector('p')!)
+    vi.advanceTimersByTime(200)
+    expect(shots()).toBe(3)
+  })
+
+  test('letting go of Z over the bar stops firing', () => {
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    move(game.bar.host)
+    key('keyup', 'KeyZ')
+    move(document.querySelector('p')!)
+    vi.advanceTimersByTime(500)
+    expect(shots()).toBe(1)
+  })
+
+  test('stops when the window loses the focus, and Z fires again afterwards', () => {
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    window.dispatchEvent(new Event('blur'))
+    vi.advanceTimersByTime(500)
+    expect(shots()).toBe(1)
+    key('keydown', 'KeyZ')
+    expect(shots()).toBe(2)
+  })
+
+  test.each(['ctrlKey', 'metaKey', 'altKey'] as const)('letting go of Z with %s stops firing, and the page sees the key', (modifier) => {
+    const game = createGame(300)
+    game.start()
+    key('keydown', 'KeyZ')
+    const event = new KeyboardEvent('keyup', { code: 'KeyZ', bubbles: true, cancelable: true, [modifier]: true })
+    document.body.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    vi.advanceTimersByTime(500)
+    expect(shots()).toBe(1)
+  })
+})
+
 describe('measuring the targets for shots', () => {
   /**
    * Hold Z long enough for the given number of fire rounds
