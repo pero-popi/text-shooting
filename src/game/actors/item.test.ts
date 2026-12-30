@@ -17,7 +17,7 @@ function chromeLikeLayout () {
   return reads
 }
 
-const frame = { width: 300, height: 200 }
+const frame = { width: 300, height: 200, step: 1 }
 const far: Rect = { left: -1000, top: -1000, right: -990, bottom: -990 }
 
 afterEach(() => {
@@ -43,6 +43,32 @@ describe('Item', () => {
     const xs = positions.map((p) => parseFloat(p))
     expect(Math.max(...xs)).toBeLessThanOrEqual(288)
     expect(xs.some((x, i) => i > 0 && x < xs[i - 1]!)).toBe(true)
+  })
+
+  test('moves in proportion to the step', () => {
+    chromeLikeLayout()
+    const item = new Item('life', () => far, () => {})
+    item.update({ ...frame, step: 0.5 })
+    item.update({ ...frame, step: 0.5 })
+    const node = document.querySelector<HTMLElement>('ts-item')!
+    expect([node.style.left, node.style.top]).toEqual(['102px', '51px'])
+  })
+
+  test('does not get stuck at an edge when the steps differ', () => {
+    chromeLikeLayout()
+    const item = new Item('life', () => far, () => {})
+    // A long step takes it past the edge, and short ones do not bring it back
+    // at once. With 5 short ones between, turning round each time would send
+    // the next long step further out.
+    let outside = 0
+    let longest = 0
+    for (let i = 0; i < 2000; i++) {
+      item.update({ ...frame, step: i % 6 === 0 ? 1 : 0.1 })
+      const x = item.rect.left + 2
+      outside = x < 14 || x > 300 - 14 ? outside + 1 : 0
+      longest = Math.max(longest, outside)
+    }
+    expect(longest).toBeLessThan(12)
   })
 
   test('reads the layout only when it appears', () => {
